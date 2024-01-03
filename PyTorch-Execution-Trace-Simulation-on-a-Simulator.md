@@ -1,3 +1,5 @@
+**Authors**: Saeed Rashidi, Joongun Park, and Taekyung Heo
+
 ## Introduction
 
 This document outlines the process of collecting and simulating traces for performance projection and design space exploration using a simulator. This document covers the collection of PyTorch execution traces (ET) and Kineto traces, their merger, and the subsequent conversion into Chakra execution traces, a standardized format that encapsulates both CPU and GPU operation information.
