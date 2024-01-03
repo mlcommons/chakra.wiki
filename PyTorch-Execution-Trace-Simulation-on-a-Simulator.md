@@ -3,7 +3,7 @@
 ## Introduction
 This document outlines the process of collecting and simulating traces for performance projection and design space exploration using a simulator. This document covers the collection of PyTorch execution traces (ET) and Kineto traces, their merger, and the subsequent conversion into Chakra execution traces, a standardized format that encapsulates both CPU and GPU operation information.
 
-## Flow Description: End-to-End Process for Chakra Execution Trace Simulation
+## Overview of Trace Collection and Simulation Methodology
 Chakra execution traces and the related toolchains enable the simulation of execution traces on a simulator. The figure below illustrates how the end-to-end flow works. The process begins by collecting traces from a PyTorch model. There are two types of traces: PyTorch ET and Kineto trace. We need to collect two different types of traces because each trace type covers aspects that the other cannot. While PyTorch ETs focus on CPU operators with explicit dependencies between them, Kineto traces encode GPU operators with their start and end times. To understand the differences between further, please refer to the table below, which highlights their differences and roles. After collecting these traces, we use a merger tool ([`trace_link.py`](https://github.com/facebookresearch/param/blob/main/train/compute/python/tools/trace_link.py)) to merge them into a single execution trace, known as PyTorch ET+. This format essentially follows the PyTorch ET schema but also encodes GPU operators and their dependencies. Subsequently, these traces are converted into the Chakra schema using the converter ([`et_converter.py`](https://github.com/mlcommons/chakra/blob/main/et_converter/et_converter.py)). Finally, you can use any Chakra-compatible simulator, with ASTRA-sim currently serving as a reference implementation.
 
 <p align="center">
@@ -23,6 +23,8 @@ Chakra execution traces and the related toolchains enable the simulation of exec
 | **Comms Data** | Yes | No |
 
 ## Step-by-Step Process
+This section provides a step-by-step guide on collecting traces and converting them into Chakra traces.
+
 ### Collecting PyTorch Execution Traces
 This section provides guidance on collecting PyTorch execution traces, vital for understanding CPU operations during model execution. PyTorch execution traces can be collected using the ExecutionTraceObserver in PyTorch, implemented [here](https://github.com/pytorch/pytorch/blob/main/torch/csrc/profiler/standalone/execution_trace_observer.cpp). To collect execution traces, instantiate the observer and manage the profiling start and stop. Below is an example of execution trace profiling:
 ```
