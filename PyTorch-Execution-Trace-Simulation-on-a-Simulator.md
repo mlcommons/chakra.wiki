@@ -22,7 +22,7 @@ Chakra execution traces and the related toolchains enable the simulation of exec
 | **Data Dependencies** | Yes | No |
 | **Comms Data** | Yes | No |
 
-## Step-by-Step Process
+## From Raw Traces to Chakra: A Step-by-Step Conversion Guide
 This section provides a step-by-step guide on collecting traces and converting them into Chakra traces.
 
 ### Collecting PyTorch Execution Traces
