@@ -6,8 +6,9 @@ This document outlines the process of collecting and simulating traces for perfo
 ## Flow Description: End-to-End Process for Chakra Execution Trace Simulation
 Chakra execution traces and the related toolchains enable the simulation of execution traces on a simulator. The figure below illustrates how the end-to-end flow works. The process begins by collecting traces from a PyTorch model. There are two types of traces: PyTorch ET and Kineto trace. We need to collect two different types of traces because each trace type covers aspects that the other cannot. While PyTorch ETs focus on CPU operators with explicit dependencies between them, Kineto traces encode GPU operators with their start and end times. After collecting these traces, we use a merger tool ([`trace_link.py`](https://github.com/facebookresearch/param/blob/main/train/compute/python/tools/trace_link.py)) to merge them into a single execution trace, known as PyTorch ET+. This format essentially follows the PyTorch ET schema but also encodes GPU operators and their dependencies. Subsequently, these traces are converted into the Chakra schema using the converter ([`et_converter.py`](https://github.com/mlcommons/chakra/blob/main/et_converter/et_converter.py)). Finally, you can use any Chakra-compatible simulator, with ASTRA-sim currently serving as a reference implementation.
 
-<img width="506" alt="Screenshot 2024-01-03 at 4 07 11 PM" src="https://github.com/mlcommons/chakra/assets/7621438/f8a61113-4a2c-4240-ae58-b8ab58334762">
-
+<p align="center">
+  <img width="506" alt="Screenshot 2024-01-03 at 4 07 11 PM" src="https://github.com/mlcommons/chakra/assets/7621438/f8a61113-4a2c-4240-ae58-b8ab58334762">
+</p>
 
 > Note: To understand how PyTorch ET and Kineto traces complement each other in this process, refer to the table below, which highlights their differences and roles.
 
