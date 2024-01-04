@@ -1,15 +1,16 @@
 **Authors**: Saeed Rashidi, Joongun Park, and Taekyung Heo
 
 ## Introduction
-This document outlines the process of collecting and simulating traces for performance projection and design space exploration using a simulator. This document covers the collection of PyTorch execution traces (ET) and Kineto traces, their merger, and the subsequent conversion into Chakra execution traces, a standardized format that encapsulates both CPU and GPU operation information.
+This document outlines the process of collecting and simulating traces for performance projection and design space exploration using a simulator. This document covers the collection of PyTorch execution traces (ET) and Kineto traces, their linker, and the subsequent conversion into Chakra execution traces, a standardized format that encapsulates both CPU and GPU operation information.
 
 ## Overview of Trace Collection and Simulation Methodology
-Chakra execution traces and the related toolchains enable the simulation of execution traces on a simulator. The figure below illustrates how the end-to-end flow works. The process begins by collecting traces from a PyTorch model. There are two types of traces: PyTorch ET and Kineto trace. We need to collect two different types of traces because each trace type covers aspects that the other cannot. While PyTorch ETs focus on CPU operators with explicit dependencies between them, Kineto traces encode GPU operators with their start and end times. To understand the differences between further, please refer to the table below, which highlights their differences and roles. After collecting these traces, we use a merger tool ([`trace_link.py`](https://github.com/facebookresearch/param/blob/main/train/compute/python/tools/trace_link.py)) to merge them into a single execution trace, known as PyTorch ET+. This format essentially follows the PyTorch ET schema but also encodes GPU operators and their dependencies. Subsequently, these traces are converted into the Chakra schema using the converter ([`et_converter.py`](https://github.com/mlcommons/chakra/blob/main/et_converter/et_converter.py)). Finally, you can use any Chakra-compatible simulator, with ASTRA-sim currently serving as a reference implementation.
+Chakra execution traces and the related toolchains enable the simulation of execution traces on a simulator. The figure below illustrates how the end-to-end flow works. The process begins by collecting traces from a PyTorch model. There are two types of traces collected from PyTorch: PyTorch ET and Kineto trace. We need to collect two different types of traces because each trace type covers aspects that the other cannot. While PyTorch ETs focus on CPU operators with explicit dependencies between them, Kineto traces encode GPU operators with their start and end times. To understand the differences between further, please refer to the table below, which highlights their differences and roles. After collecting these traces, we use a merger tool ([`trace_link.py`](https://github.com/facebookresearch/param/blob/main/train/compute/python/tools/trace_link.py)) to merge them into a single execution trace, known as PyTorch ET+. This format essentially follows the PyTorch ET schema but also encodes GPU operators and their dependencies. Subsequently, these traces are converted into the Chakra schema using the converter ([`et_converter.py`](https://github.com/mlcommons/chakra/blob/main/et_converter/et_converter.py)). Finally, you can use any Chakra-compatible simulator, with ASTRA-sim currently serving as a reference implementation.
 
 <p align="center">
   <img width="505" a lt="Screenshot 2024-01-03 at 4 10 32 PM" src="https://github.com/mlcommons/chakra/assets/7621438/67228699-cec5-4a4d-b03e-e76647a80ce8">
 </p>
 
+<div align="center">
 | Trace Data Category | PyTorch ET | Kineto Trace |
 |---------------------|------------|--------------|
 | **Event Timestamps** | No | Yes |
@@ -21,6 +22,7 @@ Chakra execution traces and the related toolchains enable the simulation of exec
 | **Operator Schema** | Yes | No |
 | **Data Dependencies** | Yes | No |
 | **Comms Data** | Yes | No |
+</div>
 
 ## From Raw Traces to Chakra: A Step-by-Step Conversion Guide
 This section provides a step-by-step guide on collecting traces and converting them into Chakra traces.
