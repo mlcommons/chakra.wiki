@@ -10,7 +10,6 @@ Chakra execution traces and the related toolchains enable the simulation of exec
   <img width="505" a lt="Screenshot 2024-01-03 at 4 10 32 PM" src="https://github.com/mlcommons/chakra/assets/7621438/67228699-cec5-4a4d-b03e-e76647a80ce8">
 </p>
 
-<div align="center">
 | Trace Data Category | PyTorch ET | Kineto Trace |
 |---------------------|------------|--------------|
 | **Event Timestamps** | No | Yes |
@@ -22,7 +21,6 @@ Chakra execution traces and the related toolchains enable the simulation of exec
 | **Operator Schema** | Yes | No |
 | **Data Dependencies** | Yes | No |
 | **Comms Data** | Yes | No |
-</div>
 
 ## From Raw Traces to Chakra: A Step-by-Step Conversion Guide
 This section provides a step-by-step guide on collecting traces and converting them into Chakra traces.
