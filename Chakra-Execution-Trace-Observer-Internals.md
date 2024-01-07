@@ -2,8 +2,8 @@ The Chakra Execution Trace Observer in PyTorch is designed to capture the execut
 
 ## Callback Mechanism
 The ET Observer operates using two primary callbacks: onFunctionEnter and onFunctionExit. These are pivotal in monitoring the execution of operations within PyTorch. 
-* onFunctionEnter: This function captures the inputs of an operation, detailing aspects such as the operator's name, the number of inputs, and the input values. 
-* onFunctionExit: This function handles the outputs from an operation, collecting data like output values, the count of outputs, and details of the operator schema. 
+* **onFunctionEnter**: This function captures the inputs of an operation, detailing aspects such as the operator's name, the number of inputs, and the input values. 
+* **onFunctionExit**: This function handles the outputs from an operation, collecting data like output values, the count of outputs, and details of the operator schema. 
 The ET Observer leverages PyTorch's existing profiling features. A key component of this integration is the use of RecordFunctionCallback from ATen's record function, located in aten/src/ATen/record_function.cpp and .h. 
 
 ### addExecutionTraceObserver 
