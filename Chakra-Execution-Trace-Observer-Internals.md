@@ -112,4 +112,4 @@ enum class C10_API_ENUM RecordScope : uint8_t {
 ```
 
 ## Additional Resources 
-For a comprehensive understanding of the ET Observer, refer to the source code changes and documentation in the PyTorch framework. Louis’ pull request on GitHub provides practical insights into these implementations.  
+For a comprehensive understanding of the ET Observer, r[efer to the source code changes and documentation in the PyTorch framework. Louis’ pull request](https://github.com/pytorch/pytorch/commit/18d46ea9fd5071820cdbe7595b99396a9153f716) on GitHub provides practical insights into these implementations.  
