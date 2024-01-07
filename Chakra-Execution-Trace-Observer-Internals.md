@@ -6,7 +6,7 @@ The ET Observer operates using two primary callbacks: [onFunctionEnter](https://
 * **onFunctionExit**: This function handles the outputs from an operation, collecting data like output values, the count of outputs, and details of the operator schema. 
 The ET Observer leverages PyTorch's existing profiling features. A key component of this integration is the use of RecordFunctionCallback from ATen's record function, located in aten/src/ATen/record_function.cpp and .h. 
 
-### addExecutionTraceObserver 
+These two callback functions are registered in [addExecutionTraceObserver](https://github.com/pytorch/pytorch/blob/8257b867d890afd69060408cc145df6bef7da906/torch/csrc/profiler/standalone/execution_trace_observer.cpp#L641).
 ```cpp
     ob.cb_handle = addGlobalCallback( 
         RecordFunctionCallback(&onFunctionEnter, &onFunctionExit) 
