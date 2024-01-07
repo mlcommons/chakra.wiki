@@ -31,18 +31,7 @@ Then, record functions are called in the PyTorch interpreter. PyTorch codes go t
 Frames in the interpreter implementation are crucial. A frame occurs after you call a function, with all information available in a stack. The frame implementation can be found at torch/csrc/jit/runtime/interpreter/frame.h. For more details, this video clip is helpful: https://youtu.be/egZB5Uxki0I?si=0J7SlUjGtUHkZMXE&t=1267 
 
 ## Understanding Collected Fields 
-* **rf_id**: A unique record function ID, assigned when you instantiate RecordFunction.
-```cpp
-RecordFunction::RecordFunction(StepCallbacks&& step_callbacks) 
-    : step_callbacks_{std::move(step_callbacks)} {                                                                                                             
-  ctx_.resize(step_callbacks_.callbacks_.size());                                                                                                              
-  if (step_callbacks_.needs_ids_) {                                                                                                                            
-    setHandle(next_unique_record_function_handle());                                                                                                           
-  }  
-}
-```
-
-* **id**: A unique operator ID assigned by the ExecutionTraceObserver. The ET observer maintains a unique ExecutionTraceObserver to manage the state and assigns unique IDs to operators when observing them.
+* **id**: A unique operator ID assigned by the ExecutionTraceObserver. The ET observer maintains a unique ExecutionTraceObserver to manage the state and assigns unique IDs to operators when observing them. uninitialized_id = 0, root_id = 1, all other valid ID > 1.
 ```cpp
 static void recordOperatorStart( 
     ExecutionTraceObserver& ob,  
@@ -59,6 +48,17 @@ static void recordOperatorStart(
       ob.op_stack[tid].push(thread_node_id);
 ```
 
+* **rf_id**: A unique record function ID, assigned when you instantiate RecordFunction. This can be used to correlate with trace record function ID. Invalid rf_id has value 0.
+```cpp
+RecordFunction::RecordFunction(StepCallbacks&& step_callbacks) 
+    : step_callbacks_{std::move(step_callbacks)} {                                                                                                             
+  ctx_.resize(step_callbacks_.callbacks_.size());                                                                                                              
+  if (step_callbacks_.needs_ids_) {                                                                                                                            
+    setHandle(next_unique_record_function_handle());                                                                                                           
+  }  
+}
+```
+
 * **parent**: The parent ID of an operator. The ExecutionTraceObserver maintains an op_stack, a per-thread stack that tracks operator IDs. The parent ID is retrieved by looking at the top of the stack when adding a new operator.
 ```cpp
 struct TORCH_API RecordFunction { 
@@ -71,18 +71,9 @@ struct TORCH_API RecordFunction {
   }
 ```
 
-* **fw_tid**: The forward thread ID for backward functions.
-```cpp
-struct TORCH_API RecordFunction { 
-... 
- // For backward functions - thread id of the corresponding forward function,                                                                                 
-  // or zero otherwise; 
-  // used alongside with sequence number to correlate backward functions with                                                                                  
-  // the forward ones 
-  uint64_t forwardThreadId() const {                                                                                                                           
-    return fwd_thread_id_;                                                                                                                                     
-  }  
-```
+* **fw_parent**: Parent node ID from forward thread. This is due to PyTorch autograd runs on a separate thread from the forward thread. This allows us to reference the corresponding parent node on the forward thread. Valid values are non-zero.
+
+* **seq_id**: Record function sequence ID used to correlate forward and backward operators. Invalid sequence ID has value -1.
 
 * **scope**: The record scope, defined in aten/src/ATen/record_function.h.
 ```cpp
@@ -110,6 +101,33 @@ enum class C10_API_ENUM RecordScope : uint8_t {
   NUM_SCOPES, // must be the last in the list                                                                                                                  
 };          
 ```
+
+* **tid**: Record function thread ID.
+
+* **fw_tid**: Thread ID of the forward execution thread.
+```cpp
+struct TORCH_API RecordFunction { 
+... 
+ // For backward functions - thread id of the corresponding forward function,                                                                                 
+  // or zero otherwise; 
+  // used alongside with sequence number to correlate backward functions with                                                                                  
+  // the forward ones 
+  uint64_t forwardThreadId() const {                                                                                                                           
+    return fwd_thread_id_;                                                                                                                                     
+  }  
+```
+
+* **op_schema**: PyTorch operator schema.
+
+* **inputs**: Array of input args. For non-tensor args, they are actual values.
+
+* **input_shapes**: Array of input shapes. None Tensor input args have empty shape [].
+
+* **outputs**: Same as inputs.
+
+* **output_shapes**: Same as input_shapes.
+
+* **output_types**: Same as input_types
 
 ## Additional Resources 
 For a comprehensive understanding of the ET Observer, r[efer to the source code changes and documentation in the PyTorch framework. Louis’ pull request](https://github.com/pytorch/pytorch/commit/18d46ea9fd5071820cdbe7595b99396a9153f716) on GitHub provides practical insights into these implementations.  
