@@ -16,8 +16,7 @@ These two callback functions are registered in [addExecutionTraceObserver](https
     // Default to disabled. 
 ```
 
-## Operational Flow
-In terms of operational flow, the ET Observer involves registering callback functions in [the global_callbacks_ variable](https://github.com/pytorch/pytorch/blob/8257b867d890afd69060408cc145df6bef7da906/aten/src/ATen/record_function.cpp#L123). These callbacks are later executed by the LocalCallbackManager.
+Internally, addGlobalCallback registers callback functions in [the global_callbacks_ variable](https://github.com/pytorch/pytorch/blob/8257b867d890afd69060408cc145df6bef7da906/aten/src/ATen/record_function.cpp#L123). These callbacks are later executed by the LocalCallbackManager.
 
 ## PyTorch Interpreter Interaction
 Then, record functions are called in the PyTorch interpreter. PyTorch codes go through multiple stages and are finally lowered to C++ kernel implementations. For a detailed understanding, Edward Yang’s blog post is recommended: [http://blog.ezyang.com/2019/05/pytorch-internals/.](http://blog.ezyang.com/2019/05/pytorch-internals/) The record function is called at checkAndStartRecordFunction in torch/csrc/jit/runtime/interpreter.cpp. The record function is called at checkAndStartRecordFunction in torch/csrc/jit/runtime/interpreter.cpp. checkAndStartRecordFunction looks up active callbacks and finally calls the registered callback functions, as shown below:
