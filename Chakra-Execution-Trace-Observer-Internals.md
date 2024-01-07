@@ -1,0 +1,116 @@
+## Chakra Execution Trace Observer Internals
+The Chakra Execution Trace Observer in PyTorch is designed to capture the execution trace of machine learning model execution. It not only tracks operators but also gathers their metadata, providing a comprehensive view of the execution process. This document delves into the detailed implementation of this tool, explaining its callback mechanism, integration with PyTorch's existing profiling functions, and the overall operational flow. 
+
+## Callback Mechanism
+The ET Observer operates using two primary callbacks: onFunctionEnter and onFunctionExit. These are pivotal in monitoring the execution of operations within PyTorch. 
+* onFunctionEnter: This function captures the inputs of an operation, detailing aspects such as the operator's name, the number of inputs, and the input values. 
+* onFunctionExit: This function handles the outputs from an operation, collecting data like output values, the count of outputs, and details of the operator schema. 
+The ET Observer leverages PyTorch's existing profiling features. A key component of this integration is the use of RecordFunctionCallback from ATen's record function, located in aten/src/ATen/record_function.cpp and .h. 
+
+### addExecutionTraceObserver 
+```cpp
+    ob.cb_handle = addGlobalCallback( 
+        RecordFunctionCallback(&onFunctionEnter, &onFunctionExit) 
+            .needsInputs(true) 
+            .needsOutputs(true) 
+            .needsIds(true)); 
+    // Default to disabled. 
+```
+
+## Operational Flow
+In terms of operational flow, the ET Observer involves registering callback functions in the global_callbacks_ variable. These callbacks are later executed by the LocalCallbackManager.
+
+## PyTorch Interpreter Interaction
+Then, record functions are called in the PyTorch interpreter. PyTorch codes go through multiple stages and are finally lowered to C++ kernel implementations. For a detailed understanding, Edward Yang’s blog post is recommended: [http://blog.ezyang.com/2019/05/pytorch-internals/.](http://blog.ezyang.com/2019/05/pytorch-internals/) The record function is called at checkAndStartRecordFunction in torch/csrc/jit/runtime/interpreter.cpp. The record function is called at checkAndStartRecordFunction in torch/csrc/jit/runtime/interpreter.cpp. checkAndStartRecordFunction looks up active callbacks and finally calls the registered callback functions, as shown below:
+
+* run/runAsync 
+  * runImpl
+    * CallFunction
+      * checkAndStartRecordFunction 
+        * getStepCallbacksUnlessEmpty  
+
+Frames in the interpreter implementation are crucial. A frame occurs after you call a function, with all information available in a stack. The frame implementation can be found at torch/csrc/jit/runtime/interpreter/frame.h. For more details, this video clip is helpful: https://youtu.be/egZB5Uxki0I?si=0J7SlUjGtUHkZMXE&t=1267 
+
+## Understanding Collected Fields 
+* **rf_id**: A unique record function ID, assigned when you instantiate RecordFunction.
+```cpp
+RecordFunction::RecordFunction(StepCallbacks&& step_callbacks) 
+    : step_callbacks_{std::move(step_callbacks)} {                                                                                                             
+  ctx_.resize(step_callbacks_.callbacks_.size());                                                                                                              
+  if (step_callbacks_.needs_ids_) {                                                                                                                            
+    setHandle(next_unique_record_function_handle());                                                                                                           
+  }  
+}
+```
+
+* **id**: A unique operator ID assigned by the ExecutionTraceObserver. The ET observer maintains a unique ExecutionTraceObserver to manage the state and assigns unique IDs to operators when observing them.
+```cpp
+static void recordOperatorStart( 
+    ExecutionTraceObserver& ob,  
+    FunctionCallContext& fc,  
+    const RecordFunction& fn) { 
+  auto tid = fn.threadId(); 
+ 
+  try { 
+    const std::lock_guard<std::mutex> lock(ob.g_mutex); 
+
+    // if current thread stack is empty, push the root node to the stack first 
+    if (ob.op_stack[tid].empty()) { 
+      auto thread_node_id = ob.getNewID(); 
+      ob.op_stack[tid].push(thread_node_id);
+```
+
+* **parent**: The parent ID of an operator. The ExecutionTraceObserver maintains an op_stack, a per-thread stack that tracks operator IDs. The parent ID is retrieved by looking at the top of the stack when adding a new operator.
+```cpp
+struct TORCH_API RecordFunction { 
+...  
+ // Retrieves the thread_id that this RecordFunction ran start callbacks with.                                                                                
+  // Useful for writing thread safe end callbacks that may be potentially                                                                                      
+  // executed in a different thread (async ops)                                                                                                                
+  uint64_t threadId() const {                                                                                                                                  
+    return step_callbacks_.thread_id_;                                                                                                                         
+  }
+```
+
+* **fw_tid**: The forward thread ID for backward functions.
+```cpp
+struct TORCH_API RecordFunction { 
+... 
+ // For backward functions - thread id of the corresponding forward function,                                                                                 
+  // or zero otherwise; 
+  // used alongside with sequence number to correlate backward functions with                                                                                  
+  // the forward ones 
+  uint64_t forwardThreadId() const {                                                                                                                           
+    return fwd_thread_id_;                                                                                                                                     
+  }  
+```
+
+* **scope**: The record scope, defined in aten/src/ATen/record_function.h.
+```cpp
+// Kind of record function scope;                                                                                                                              
+enum class C10_API_ENUM RecordScope : uint8_t {                                                                                                                
+  // c10/ATen ops, autograd nodes                                                                                                                              
+  FUNCTION = 0,                                                                                                                                                
+  // Functions/nodes called from the autograd                                                                                                                  
+  BACKWARD_FUNCTION,                                                                                                                                           
+  // TorchScript functions, methods                                                                                                                            
+  TORCHSCRIPT_FUNCTION,                                                                                                                                        
+  // Kernel Function dtype Tag                                                                                                                                 
+  KERNEL_FUNCTION_DTYPE,                                                                                                                                       
+  // Torchbind custom class,                                                                                                                                   
+  CUSTOM_CLASS,                                                                                                                                                
+  // Generic Build Feature                                                                                                                                     
+  BUILD_FEATURE,                                                                                                                                               
+  // Kernel Function dtype Tag                                                                                                                                 
+  LITE_INTERPRETER,                                                                                                                                            
+  // User defined scope (e.g. with record_function())                                                                                                          
+  USER_SCOPE,                                                                                                                                                  
+  // Scopes for static runtime, a specialized TorchScript interpreter                                                                                          
+  STATIC_RUNTIME_OP,                                                                                                                                           
+  STATIC_RUNTIME_MODEL,                                                                                                                                        
+  NUM_SCOPES, // must be the last in the list                                                                                                                  
+};          
+```
+
+## Additional Resources 
+For a comprehensive understanding of the ET Observer, refer to the source code changes and documentation in the PyTorch framework. Louis’ pull request on GitHub provides practical insights into these implementations.  
