@@ -21,11 +21,11 @@ Internally, addGlobalCallback registers callback functions in [the global_callba
 ## PyTorch Interpreter Interaction
 Then, record functions are called in the PyTorch interpreter. PyTorch codes go through multiple stages and are finally lowered to C++ kernel implementations. For a detailed understanding, Edward Yang’s blog post is recommended: [http://blog.ezyang.com/2019/05/pytorch-internals/.](http://blog.ezyang.com/2019/05/pytorch-internals/) The record function is called at checkAndStartRecordFunction in torch/csrc/jit/runtime/interpreter.cpp. The record function is called at checkAndStartRecordFunction in torch/csrc/jit/runtime/interpreter.cpp. checkAndStartRecordFunction looks up active callbacks and finally calls the registered callback functions, as shown below:
 
-* run/runAsync 
-  * runImpl
-    * CallFunction
-      * checkAndStartRecordFunction 
-        * getStepCallbacksUnlessEmpty  
+* [run](https://github.com/pytorch/pytorch/blob/8257b867d890afd69060408cc145df6bef7da906/torch/csrc/jit/runtime/interpreter.cpp#L1056)/[runAsync](https://github.com/pytorch/pytorch/blob/8257b867d890afd69060408cc145df6bef7da906/torch/csrc/jit/runtime/interpreter.cpp#L1047) 
+  * [runImpl](https://github.com/pytorch/pytorch/blob/8257b867d890afd69060408cc145df6bef7da906/torch/csrc/jit/runtime/interpreter.cpp#L255)
+    * [CallFunction](https://github.com/pytorch/pytorch/blob/8257b867d890afd69060408cc145df6bef7da906/torch/csrc/jit/runtime/interpreter.cpp#L187C9-L187C9)
+      * [checkAndStartRecordFunction](https://github.com/pytorch/pytorch/blob/8257b867d890afd69060408cc145df6bef7da906/torch/csrc/jit/runtime/interpreter.cpp#L895C38-L895C38) 
+        * [getStepCallbacksUnlessEmpty](https://github.com/pytorch/pytorch/blob/8257b867d890afd69060408cc145df6bef7da906/aten/src/ATen/record_function.cpp#L616)  
 
 Frames in the interpreter implementation are crucial. A frame occurs after you call a function, with all information available in a stack. The frame implementation can be found at torch/csrc/jit/runtime/interpreter/frame.h. For more details, this video clip is helpful: https://youtu.be/egZB5Uxki0I?si=0J7SlUjGtUHkZMXE&t=1267 
 
