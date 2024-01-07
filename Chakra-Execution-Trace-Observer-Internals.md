@@ -23,7 +23,7 @@ Then, record functions are called in the PyTorch interpreter. PyTorch codes go t
 
 * [run](https://github.com/pytorch/pytorch/blob/8257b867d890afd69060408cc145df6bef7da906/torch/csrc/jit/runtime/interpreter.cpp#L1056)/[runAsync](https://github.com/pytorch/pytorch/blob/8257b867d890afd69060408cc145df6bef7da906/torch/csrc/jit/runtime/interpreter.cpp#L1047) 
   * [runImpl](https://github.com/pytorch/pytorch/blob/8257b867d890afd69060408cc145df6bef7da906/torch/csrc/jit/runtime/interpreter.cpp#L255)
-    * [CallFunction](https://github.com/pytorch/pytorch/blob/8257b867d890afd69060408cc145df6bef7da906/torch/csrc/jit/runtime/interpreter.cpp#L187C9-L187C9)
+    * [callFunction](https://github.com/pytorch/pytorch/blob/8257b867d890afd69060408cc145df6bef7da906/torch/csrc/jit/runtime/interpreter.cpp#L187C9-L187C9)
       * [checkAndStartRecordFunction](https://github.com/pytorch/pytorch/blob/8257b867d890afd69060408cc145df6bef7da906/torch/csrc/jit/runtime/interpreter.cpp#L895C38-L895C38) 
         * [getStepCallbacksUnlessEmpty](https://github.com/pytorch/pytorch/blob/8257b867d890afd69060408cc145df6bef7da906/aten/src/ATen/record_function.cpp#L616)  
 
