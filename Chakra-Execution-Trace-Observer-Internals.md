@@ -27,7 +27,7 @@ During ML model execution, registered callback functions are called in the PyTor
       * [checkAndStartRecordFunction](https://github.com/pytorch/pytorch/blob/8257b867d890afd69060408cc145df6bef7da906/torch/csrc/jit/runtime/interpreter.cpp#L895C38-L895C38) 
         * [getStepCallbacksUnlessEmpty](https://github.com/pytorch/pytorch/blob/8257b867d890afd69060408cc145df6bef7da906/aten/src/ATen/record_function.cpp#L616)  
 
-Frames in the interpreter implementation are crucial. A frame occurs after you call a function, with all information available in a stack. The frame implementation can be found at torch/csrc/jit/runtime/interpreter/frame.h. For more details, this video clip is helpful: https://youtu.be/egZB5Uxki0I?si=0J7SlUjGtUHkZMXE&t=1267 
+`Frame` plays a crucial role in profiling. A frame occurs after you call a function, with all information available in a stack. The frame implementation can be found at [`torch/csrc/jit/runtime/interpreter/frame.h`](https://github.com/pytorch/pytorch/blob/8257b867d890afd69060408cc145df6bef7da906/torch/csrc/jit/runtime/interpreter/frame.h#L17). For more details, this video clip must be helpful: https://youtu.be/egZB5Uxki0I?si=0J7SlUjGtUHkZMXE&t=1267 
 
 ## Understanding Collected Fields 
 * **id**: A unique operator ID assigned by the ExecutionTraceObserver. The ET observer maintains a unique ExecutionTraceObserver to manage the state and assigns unique IDs to operators when observing them. uninitialized_id = 0, root_id = 1, all other valid ID > 1.
@@ -129,4 +129,4 @@ struct TORCH_API RecordFunction {
 * **output_types**: Same as input_types
 
 ## Additional Resources 
-For a comprehensive understanding of the ET Observer, refer to the source code changes and documentation in the PyTorch framework. [Louis’ pull request](https://github.com/pytorch/pytorch/commit/18d46ea9fd5071820cdbe7595b99396a9153f716) on GitHub provides practical insights into these implementations.  
+For a comprehensive understanding of the ET Observer, refer to the source code changes and documentation in PyTorch. [Louis’ pull request](https://github.com/pytorch/pytorch/commit/18d46ea9fd5071820cdbe7595b99396a9153f716) on GitHub provides practical insights into these implementations.  
