@@ -17,6 +17,7 @@
   - [Videos](Videos)
   - [Google Drive](https://drive.google.com/drive/folders/13Ojg7fLGONj5_YpYLXBKPU630PdfeFoo)
   - [FAQ](FAQ)
+    - [Chakra Execution Trace Observer Internals](Chakra-Execution-Trace-Observer-Internals)
 - **Contributing**
   - [Code of Conduct](Code-of-Conduct)
   - [Contribution Process](GitHub-Contribution-Process)
