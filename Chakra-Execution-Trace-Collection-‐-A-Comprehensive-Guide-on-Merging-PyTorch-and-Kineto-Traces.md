@@ -23,7 +23,7 @@ Chakra execution traces and the related toolchains enable the simulation of exec
 | **Comms Data** | Yes | No |
 
 ## From Raw Traces to Chakra: A Step-by-Step Conversion Guide
-This section provides a step-by-step guide on collecting traces and converting them into Chakra traces.
+This section provides a step-by-step guide on collecting traces and converting them into Chakra traces. For a detailed, practical example of this process, refer to the following section on collecting traces for matrix multiplication.
 
 ### Collecting PyTorch Execution Traces
 To begin, you must collect PyTorch execution traces from a PyTorch model's execution. This is achieved by using the [ExecutionTraceObserver](https://github.com/pytorch/pytorch/blob/main/torch/csrc/profiler/standalone/execution_trace_observer.cpp) implemented in PyTorch. The process involves instantiating the observer, registering a callback, and initiating profiling. Although you have the flexibility to collect as many execution traces as desired, for training jobs, profiling a single iteration is advisable for optimal results. To gather these traces, set up the observer and control the start and stop of the profiling. Below is a scripting example for profiling execution traces:
@@ -102,6 +102,8 @@ $ ./build/astra_analytical/build/bin/AstraSim_Analytical_Congestion_Unaware \
   --network-configuration=./inputs/network/analytical/FullyConnected.yml \
   --remote-memory-configuration=./inputs/remote_memory/analytical/no_memory_expansion.json
 ```
+
+## Practical Example: Trace Collection During Matrix Multiplication
 
 ## Closing Remarks
 ASTRA-sim and PARAM provide example commands and traces for simulating pre-collected PyTorch execution traces on ASTRA-sim. For more information, refer to the README file: [ASTRA-sim README](https://github.com/astra-sim/astra-sim/#using-chakra-execution-trace-and-kineto-traces-generated-by-pytorch). Additionally, check out the code example at [here](https://github.com/mlcommons/chakra-old/files/13070754/examples.tgz) for a practical demonstration of collecting PyTorch execution traces and Kineto traces, as illustrated by comparing two files (`vimdiff dlrm_main_vanilla.py dlrm_main_saeed.py`).
