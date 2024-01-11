@@ -77,10 +77,7 @@ $ python -m tools.et_replay --input <pytorch_execution_trace_path> --warmup-iter
 ### Merging Traces
 After collecting both trace types, we describe how to merge them into a unified file for conversion into a Chakra execution trace.  Use `trace_link.py` to merge a PyTorch ET with a Kineto trace into PyTorch ET+. This process should be repeated for all ranks.
 ```
-$ git clone --recurse-submodules git@github.com:facebookresearch/param.git
-$ cd param
-$ pip3 install -r requirements.txt
-$ pip3 install .
+$ cd param/train/compute/python
 $ python3 ./tools/trace_link.py --et-file <PyTorch ET Path> --kineto-file <Kineto Trace Path> --exact-match --annotation 'enumerate(DataLoader)#_MultiProcessingDataLoaderIter.__next__'
 ```
 
