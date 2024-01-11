@@ -104,7 +104,7 @@ $ ./build/astra_analytical/build/bin/AstraSim_Analytical_Congestion_Unaware \
 ```
 
 ## 4. Practical Example: Trace Collection for Matrix Multiplication
-In this section, we walk you through how to collect Chakra execution traces with a concrete simple example. L
+
 
 ## 5. Closing Remarks
 ASTRA-sim and PARAM provide example commands and traces for simulating pre-collected PyTorch execution traces on ASTRA-sim. For more information, refer to the README file: [ASTRA-sim README](https://github.com/astra-sim/astra-sim/#using-chakra-execution-trace-and-kineto-traces-generated-by-pytorch). Additionally, check out the code example at [here](https://github.com/mlcommons/chakra-old/files/13070754/examples.tgz) for a practical demonstration of collecting PyTorch execution traces and Kineto traces, as illustrated by comparing two files (`vimdiff dlrm_main_vanilla.py dlrm_main_saeed.py`).
