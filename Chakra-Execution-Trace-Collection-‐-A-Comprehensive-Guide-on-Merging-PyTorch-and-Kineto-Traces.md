@@ -40,7 +40,7 @@ et.unregister_callback()
 An implementation example of the ExecutionTraceObserver can be found in [the param benchmark code](https://github.com/facebookresearch/param/blob/main/train/compute/python/pytorch/run_benchmark.py), which illustrates how to collect execution traces from PyTorch.
 
 ### Collecting Kineto Traces
-Following the PyTorch ET collection, the next step is to gather Kineto traces, which provide insights into GPU operators of the model. You can collect Kineto traces by using `torch.profiler.profile` Please make sure to call `prof.step()` at the end of each iteration.
+Next, it's essential to collect Kineto traces, which shed light on the GPU operators within the model. There are two primary methods for this: directly incorporating Kineto trace profiling into the PyTorch model, or utilizing `et_replay`. In both approaches, `torch.profiler.profile` must be invoked internally. When using `torch.profiler.profile`, it's important to supply the correct arguments to ensure accurate collection of Kineto traces. Additionally, ensure that prof.step() is called at the end of each iteration. The process includes a warm-up phase (warmup=1 steps), during which the profiler begins tracing but discards the results, followed by an active tracing phase (active=3 steps) where the profiler traces and records data. Further details can be found in [the PyTorch manual](https://pytorch.org/tutorials/recipes/recipes/profiler_recipe.html#using-profiler-to-analyze-long-running-jobs).
 ```
 import torch
 
@@ -53,12 +53,25 @@ def main():
             torch.profiler.ProfilerActivity.CPU,
             torch.profiler.ProfilerActivity.CUDA,
         ],
-        schedule=torch.profiler.schedule(wait=0, warmup=2, active=1),
+        schedule=torch.profiler.schedule(
+            wait=0,
+            warmup=10,
+            active=1),
         record_shapes=True,
         on_trace_ready=trace_handler,
     ) as prof:
-...
-            prof.step()
+        ...
+        prof.step()
+```
+An alternative method is using et_replay to collect Kineto traces. `et_replay` replays collected PyTorch execution traces, allowing for Kineto trace collection through the `profile-replay` argument. After executing the command, you'll find the Kineto trace path in the output messages. This tool's advantage is that adding the PyTorch execution trace observer suffices to collect both types of traces. However, a limitation is its current lack of support for communication operators. You can activate compute operator-only mode with the `--compute` flag, or by default, run et_replay with both compute and communication operators. Additionally, the `--input` argument is applicable for a single PyTorch execution trace. For multiple traces, use MPI and the `--trace_path` argument. For more information, visit [the param repository](https://github.com/facebookresearch/param).
+```
+$ git clone --recurse-submodules git@github.com:facebookresearch/param.git
+$ cd param/train/comms/pt
+$ python setup.py install
+$ cd ../../compute/python
+$ pip install -r requirements.txt
+$ python setup.py install
+$ python -m tools.et_replay --input <pytorch_execution_trace_path> --warmup-iter 10 --iter 1 --compute --profile-replay
 ```
 
 ### Merging Traces
