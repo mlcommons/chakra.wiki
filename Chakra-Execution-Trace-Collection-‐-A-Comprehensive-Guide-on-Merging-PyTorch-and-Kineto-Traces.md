@@ -104,7 +104,81 @@ $ ./build/astra_analytical/build/bin/AstraSim_Analytical_Congestion_Unaware \
 ```
 
 ## 4. Practical Example: Trace Collection for Matrix Multiplication
+In this section, we demonstrate how to collect Chakra execution traces using a straightforward example of matrix multiplication. Below is a PyTorch implementation for matrix multiplication:
+```
+import torch
+import numpy as np
 
+def gpu_matrix_multiplication(matrix1: np.ndarray, matrix2: np.ndarray) -> torch.Tensor:
+    """
+    Perform matrix multiplication on the GPU using PyTorch.
+
+    Args:
+        matrix1 (np.ndarray): The first input matrix as a NumPy array.
+        matrix2 (np.ndarray): The second input matrix as a NumPy array.
+
+    Returns:
+        torch.Tensor: The result of the matrix multiplication, as a PyTorch tensor.
+
+    Raises:
+        ValueError: If matrices have incompatible shapes for multiplication.
+    """
+    if matrix1.shape[1] != matrix2.shape[0]:
+        raise ValueError("Matrices have incompatible shapes for multiplication.")
+
+    # Convert numpy arrays to PyTorch tensors and set dtype to float
+    matrix1_torch = torch.tensor(matrix1, dtype=torch.float)
+    matrix2_torch = torch.tensor(matrix2, dtype=torch.float)
+
+    # Transfer tensors to GPU if available
+    if torch.cuda.is_available():
+        matrix1_torch = matrix1_torch.to('cuda')
+        matrix2_torch = matrix2_torch.to('cuda')
+
+    # Perform matrix multiplication using GPU
+    result_gpu = torch.matmul(matrix1_torch, matrix2_torch)
+
+    return result_gpu
+
+if __name__ == "__main__":
+    # Define larger matrices (1024x1024) using NumPy
+    matrix_a = np.random.rand(1024, 1024)
+    matrix_b = np.random.rand(1024, 1024)
+
+    # Multiply matrices on GPU
+    result_on_gpu = gpu_matrix_multiplication(matrix_a, matrix_b)
+
+    # The result is a PyTorch tensor on the GPU
+    print("Result on GPU:", result_on_gpu)
+```
+To collect a PyTorch execution trace from this program, simply add the ExecutionTraceObserver as demonstrated below:
+```
+import torch
+import numpy as np
+from torch.profiler import ExecutionTraceObserver
+
+# [Rest of the code remains unchanged]
+
+if __name__ == "__main__":
+    et = ExecutionTraceObserver()
+    et.register_callback("pytorch_et.json")
+    et.start()
+
+    # [Rest of the code remains unchanged]
+
+    et.stop()
+    et.unregister_callback()
+```
+To run this PyTorch program and collect execution traces, use the following steps in a virtual environment:
+
+```
+$ cd ~/
+$ python -m venv venv
+$ source venv/bin/activate
+$ pip install numpy torch
+$ python matmul.py
+```
+After running the program, you will find `pytorch_et.json` in your working directory.
 
 ## 5. Closing Remarks
 ASTRA-sim and PARAM provide example commands and traces for simulating pre-collected PyTorch execution traces on ASTRA-sim. For more information, refer to the README file: [ASTRA-sim README](https://github.com/astra-sim/astra-sim/#using-chakra-execution-trace-and-kineto-traces-generated-by-pytorch). Additionally, check out the code example at [here](https://github.com/mlcommons/chakra-old/files/13070754/examples.tgz) for a practical demonstration of collecting PyTorch execution traces and Kineto traces, as illustrated by comparing two files (`vimdiff dlrm_main_vanilla.py dlrm_main_saeed.py`).
