@@ -104,7 +104,7 @@ $ ./build/astra_analytical/build/bin/AstraSim_Analytical_Congestion_Unaware \
 ```
 
 ## 4. Practical Example: Trace Collection for Matrix Multiplication
-In this section, we demonstrate how to collect Chakra execution traces using a straightforward example of matrix multiplication. Below is a PyTorch implementation for matrix multiplication:
+In this section, we demonstrate how to collect Chakra execution traces using a straightforward example of matrix multiplication. First, we start by implementing a function for matrix multiplication in PyTorch. This function, gpu_matrix_multiplication, takes two NumPy arrays as input and performs matrix multiplication on the GPU. 
 ```
 import torch
 import numpy as np
@@ -151,7 +151,7 @@ if __name__ == "__main__":
     # The result is a PyTorch tensor on the GPU
     print("Result on GPU:", result_on_gpu)
 ```
-To collect a PyTorch execution trace from this program, simply add the ExecutionTraceObserver as demonstrated below:
+We integrate the `ExecutionTraceObserver` to collect execution traces during the running of the PyTorch program. We instantiate the ExecutionTraceObserver, register a callback to specify where to save the execution trace (in this case, pytorch_et.json), and start the observer before the matrix multiplication computation. After the computation, we stop and unregister the observer.
 ```
 import torch
 import numpy as np
