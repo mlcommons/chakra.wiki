@@ -104,6 +104,7 @@ $ ./build/astra_analytical/build/bin/AstraSim_Analytical_Congestion_Unaware \
 ```
 
 ## 4. Practical Example: Trace Collection for Matrix Multiplication
+### Collecting PyTorch Execution Traces
 In this section, we demonstrate how to collect Chakra execution traces using a straightforward example of matrix multiplication. First, we start by implementing a function for matrix multiplication in PyTorch. This function, gpu_matrix_multiplication, takes two NumPy arrays as input and performs matrix multiplication on the GPU. 
 ```
 import torch
@@ -235,6 +236,9 @@ $ pip install numpy torch
 $ python matmul.py
 ```
 After running the program, you will find `pytorch_et.json` in your working directory.
+### Collecting Kineto Traces
+### Merging Traces with `trace_link.py`
+### Converting to Chakra Execution Trace
 
 ## 5. Closing Remarks
 ASTRA-sim and PARAM provide example commands and traces for simulating pre-collected PyTorch execution traces on ASTRA-sim. For more information, refer to the README file: [ASTRA-sim README](https://github.com/astra-sim/astra-sim/#using-chakra-execution-trace-and-kineto-traces-generated-by-pytorch). Additionally, check out the code example at [here](https://github.com/mlcommons/chakra-old/files/13070754/examples.tgz) for a practical demonstration of collecting PyTorch execution traces and Kineto traces, as illustrated by comparing two files (`vimdiff dlrm_main_vanilla.py dlrm_main_saeed.py`).
