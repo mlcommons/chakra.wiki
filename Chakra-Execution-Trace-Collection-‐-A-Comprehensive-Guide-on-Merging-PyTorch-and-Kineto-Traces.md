@@ -74,15 +74,15 @@ $ python setup.py install
 $ python -m tools.et_replay --input <pytorch_execution_trace_path> --warmup-iter 10 --iter 1 --compute --profile-replay
 ```
 
-### Merging Traces
-After collecting both trace types, we describe how to merge them into a unified file for conversion into a Chakra execution trace.  Use `trace_link.py` to merge a PyTorch ET with a Kineto trace into PyTorch ET+. This process should be repeated for all ranks.
+### Merging Traces with `trace_link.py`
+Next, you will need to merge the PyTorch execution trace with the Kineto trace. To accomplish this, utilize `trace_link.py`. This tool facilitates the merging of a PyTorch ET and a Kineto trace into a single, unified PyTorch ET+. It is important to note that this merging process must be performed for each pair of PyTorch execution trace and Kineto trace. The commands below guide you through this process:
 ```
 $ cd param/train/compute/python
 $ python3 ./tools/trace_link.py --et-file <PyTorch ET Path> --kineto-file <Kineto Trace Path> --exact-match --annotation 'enumerate(DataLoader)#_MultiProcessingDataLoaderIter.__next__'
 ```
 
 ### Converting to Chakra Execution Trace
-Next, the merged trace is converted into the Chakra execution trace format, making it suitable for simulation and analysis.
+Next, the merged PyTorch execution trace plus trace is converted into the Chakra execution trace, making it suitable for simulation and analysis.
 ```
 $ git clone --recurse-submodules git@github.com:mlcommons/chakra.git
 $ cd chakra
@@ -91,7 +91,7 @@ $ python3 -m chakra.et_converter.et_converter --input_type PyTorch --input_filen
 ```
 
 ### Running Simulation
-Finally, this section covers running the traces on a simulator for performance estimation and design space exploration. You should provide the path prefix to the execution trace in `--workload-configuration`. The naming rule for execution traces follows the format {path prefix}.{npu_id}.et.
+Finally, this section covers running the traces on a simulator for performance estimation and design space exploration. You should provide the path prefix to the execution trace in `--workload-configuration`. Please note that ASTRA-sim's naming rule for execution traces follows the format {path prefix}.{npu_id}.et.
 ```
 $ git clone --recurse-submodules git@github.com:astra-sim/astra-sim.git
 $ cd ./astra-sim/
