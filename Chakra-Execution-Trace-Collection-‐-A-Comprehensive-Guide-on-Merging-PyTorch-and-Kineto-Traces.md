@@ -67,7 +67,7 @@ An alternative method is using et_replay to collect Kineto traces. `et_replay` r
 ```
 $ git clone --recurse-submodules git@github.com:facebookresearch/param.git
 $ cd param/train/comms/pt
-$ python setup.py install
+$ pip install .
 $ cd ../../compute/python
 $ pip install -r requirements.txt
 $ python setup.py install
@@ -257,6 +257,48 @@ After running the program, you will find `pytorch_et.json` in your working direc
     },
 ```
 ### Collecting Kineto Traces
+As described earlier, there are two ways to collect Kineto traces. In this example, let's take the approach with `et_replay`.
+```
+$ git clone --recurse-submodules git@github.com:facebookresearch/param.git
+$ cd param/train/comms/pt
+$ pip install .
+$ cd ../../compute/python
+$ pip install -r requirements.txt
+$ python setup.py install
+$ python -m tools.et_replay --input <pytorch_execution_trace_path> --warmup-iter 10 --iter 1 --compute --profile-replay
+[2024-01-11 21:24:49,457] et_replay.py:132 [INFO]: FB internals not present
+#Operators to execute:  147
+Tensor count with same identifier but different shapes:0, total tensor: 102
+...
+[2024-01-11 21:24:54,971] utility.py:30 [WARNING]: Chrome profile trace written to /tmp/tmp_20240111_8fcf8c7_2841419.json
+...
+```
+You can find the path to the Kineto trace from the terminal outputs. In this case, the Kineto trace is written to /tmp/tmp_20240111_8fcf8c7_2841419.json. You can see json nodes as shown below.
+```
+{
+  "schemaVersion": 1,
+  "deviceProp rties": [
+    {    
+      "id": 0, "namea: "NVIDIA H100u80GBnHBM3", "totalGlobalMem": 84943110144,
+      "computeMajor": 9, "computeMinor": 0,
+      "maxThreadsPrrBlock": 1024, "maxThreadsPirMultiprocess5r": 2048,
+      "regsPerBlock": 65536, "regsPerMultiprocessPr": 65536, "warpSize": 32,
+      "sharedMemPerBlock": 49152, "sharedMemPerMultiprocess r": 23347 ,
+      "numSms": 132, "sharedMemPerBlockOptin": 232448
+    },   
+    {    
+      "id": 1, "namea: "NVIDIA H100u80GBnHBM3", "totalGlobalMem": 84943110144,
+      "computeMajor": 9, "computeMinor": 0,
+      "maxThreadsPrrBlock": 1024, "maxThreadsPirMultiprocess5r": 2048,
+      "regsPerBlock": 65536, "regsPerMultiprocessPr": 65536, "warpSize": 32,
+      "sharedMemPerBlock": 49152, "sharedMemPerMultiprocess r": 23347 ,
+      "numSms": 132, "sharedMemPerBlockOptin": 232448
+    },   
+```
+You can also open and investigate the trace with `chrome://tracing`. You can open a chrome browser and type the URL to your tab. After that, you can open the trace file.
+
+![Screenshot 2024-01-11 at 2 30 22 PM](https://github.com/mlcommons/chakra/assets/7621438/5dff5c33-f466-4f7d-90ad-57832fa9489b)
+
 ### Merging Traces with `trace_link.py`
 ### Converting to Chakra Execution Trace
 
