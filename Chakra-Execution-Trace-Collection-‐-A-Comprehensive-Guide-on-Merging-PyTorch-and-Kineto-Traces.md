@@ -257,7 +257,7 @@ After running the program, you will find `pytorch_et.json` in your working direc
     },
 ```
 ### Collecting Kineto Traces
-As described earlier, there are two ways to collect Kineto traces. In this example, let's take the approach with `et_replay`.
+As previously described, there are two methods for collecting Kineto traces. In this example, we will use the `et_replay` approach. The following steps outline the process:
 ```
 $ git clone --recurse-submodules git@github.com:facebookresearch/param.git
 $ cd param/train/comms/pt
@@ -273,7 +273,7 @@ Tensor count with same identifier but different shapes:0, total tensor: 102
 [2024-01-11 21:24:54,971] utility.py:30 [WARNING]: Chrome profile trace written to /tmp/tmp_20240111_8fcf8c7_2841419.json
 ...
 ```
-You can find the path to the Kineto trace from the terminal outputs. In this case, the Kineto trace is written to /tmp/tmp_20240111_8fcf8c7_2841419.json. You can see json nodes as shown below.
+You can find the path to the Kineto trace in the terminal output. In this example, the Kineto trace is saved to `/tmp/tmp_20240111_8fcf8c7_2841419.json`. The JSON nodes can be observed as shown below:
 ```
 {
   "schemaVersion": 1,
@@ -295,7 +295,7 @@ You can find the path to the Kineto trace from the terminal outputs. In this cas
       "numSms": 132, "sharedMemPerBlockOptin": 232448
     },   
 ```
-You can also open and investigate the trace with `chrome://tracing`. You can open a chrome browser and type the URL to your tab. After that, you can open the trace file.
+You can also examine the trace using the `chrome://tracing` tool. Simply open a Chrome browser, type the URL into the address bar, and open the trace file.
 
 ![Screenshot 2024-01-11 at 2 30 22 PM](https://github.com/mlcommons/chakra/assets/7621438/5dff5c33-f466-4f7d-90ad-57832fa9489b)
 
