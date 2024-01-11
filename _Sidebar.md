@@ -11,7 +11,7 @@
   - [Simulation Tools](Home#enhanced-tools-for-downstream-applications)
 - **Getting Started**
   - [Installation Guide](Installation-Guide)
-  - [Chakra Execution Trace Collection: A Comprehensive Guide on Merging PyTorch and Kineto Traces](Chakra-Execution-Trace-Collection:-A-Comprehensive-Guide-on-Merging-PyTorch-and-Kineto-Traces)
+  - [Chakra Execution Trace Collection](Chakra-Execution-Trace-Collection:-A-Comprehensive-Guide-on-Merging-PyTorch-and-Kineto-Traces)
 - **Resources**
   - [Publications](Research-Papers)
   - [Videos](Videos)
