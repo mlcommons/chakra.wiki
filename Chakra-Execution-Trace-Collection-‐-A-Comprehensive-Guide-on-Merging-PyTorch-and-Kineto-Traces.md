@@ -1,9 +1,9 @@
 **Authors**: Saeed Rashidi, Joongun Park, and Taekyung Heo
 
-## Introduction
+## 1. Introduction
 This document outlines the process of collecting and simulating Chakra execution traces for performance projection and design space exploration using a simulator. This document covers the collection of PyTorch execution traces (ET) and Kineto traces, their linker, and the subsequent conversion into Chakra execution traces, a standardized format that encapsulates both CPU and GPU operation information.
 
-## Overview of Trace Collection and Simulation Methodology
+## 2. Overview of Trace Collection and Simulation Methodology
 Chakra execution traces and the related toolchains enable the simulation of execution traces on a simulator. The figure below illustrates how the end-to-end flow works. The process begins by collecting traces from a PyTorch model. There are two types of traces collected from PyTorch: PyTorch ET and Kineto trace. We need to collect two different types of traces because each trace type covers aspects that the other cannot. While PyTorch ETs focus on CPU operators with explicit dependencies between them, Kineto traces encode GPU operators with their start and end times. To understand the differences between further, please refer to the table below, which highlights their differences and roles. After collecting these traces, we use a merger tool ([`trace_link.py`](https://github.com/facebookresearch/param/blob/main/train/compute/python/tools/trace_link.py)) to merge them into a single execution trace, known as PyTorch ET+. This format essentially follows the PyTorch ET schema but also encodes GPU operators and their dependencies. Subsequently, these traces are converted into the Chakra schema using the converter ([`et_converter.py`](https://github.com/mlcommons/chakra/blob/main/et_converter/et_converter.py)). Finally, you can use any Chakra-compatible simulator, with ASTRA-sim currently serving as a reference implementation.
 
 <p align="center">
@@ -22,7 +22,7 @@ Chakra execution traces and the related toolchains enable the simulation of exec
 | **Data Dependencies** | Yes | No |
 | **Comms Data** | Yes | No |
 
-## From Raw Traces to Chakra: A Step-by-Step Conversion Guide
+## 3. From Raw Traces to Chakra: A Step-by-Step Conversion Guide
 This section provides a step-by-step guide on collecting traces and converting them into Chakra traces. For a detailed, practical example of this process, refer to the following section on collecting traces for matrix multiplication.
 
 ### Collecting PyTorch Execution Traces
@@ -103,7 +103,7 @@ $ ./build/astra_analytical/build/bin/AstraSim_Analytical_Congestion_Unaware \
   --remote-memory-configuration=./inputs/remote_memory/analytical/no_memory_expansion.json
 ```
 
-## Practical Example: Trace Collection During Matrix Multiplication
+## 4. Practical Example: Trace Collection During Matrix Multiplication
 
-## Closing Remarks
+## 5. Closing Remarks
 ASTRA-sim and PARAM provide example commands and traces for simulating pre-collected PyTorch execution traces on ASTRA-sim. For more information, refer to the README file: [ASTRA-sim README](https://github.com/astra-sim/astra-sim/#using-chakra-execution-trace-and-kineto-traces-generated-by-pytorch). Additionally, check out the code example at [here](https://github.com/mlcommons/chakra-old/files/13070754/examples.tgz) for a practical demonstration of collecting PyTorch execution traces and Kineto traces, as illustrated by comparing two files (`vimdiff dlrm_main_vanilla.py dlrm_main_saeed.py`).
