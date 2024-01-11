@@ -299,8 +299,7 @@ You can also examine the trace using the `chrome://tracing` tool. Simply open a 
 
 ![Screenshot 2024-01-11 at 2 30 22 PM](https://github.com/mlcommons/chakra/assets/7621438/5dff5c33-f466-4f7d-90ad-57832fa9489b)
 
-### Merging Traces with `trace_link.py`
-### Converting to Chakra Execution Trace
+Once you have the PyTorch execution trace and the Kineto trace, the remaining steps to obtain a Chakra execution trace are the same as previously described. Simply follow the steps outlined in the sections for "Merging Traces with trace_link.py" and "Converting to Chakra Execution Trace." By completing these steps, you will successfully convert your collected PyTorch execution traces into the standardized Chakra execution trace format, ready for further analysis or simulation.
 
 ## 5. Closing Remarks
 ASTRA-sim and PARAM provide example commands and traces for simulating pre-collected PyTorch execution traces on ASTRA-sim. For more information, refer to the README file: [ASTRA-sim README](https://github.com/astra-sim/astra-sim/#using-chakra-execution-trace-and-kineto-traces-generated-by-pytorch). Additionally, check out the code example at [here](https://github.com/mlcommons/chakra-old/files/13070754/examples.tgz) for a practical demonstration of collecting PyTorch execution traces and Kineto traces, as illustrated by comparing two files (`vimdiff dlrm_main_vanilla.py dlrm_main_saeed.py`).
