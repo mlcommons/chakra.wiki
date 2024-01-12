@@ -26,7 +26,7 @@ Chakra execution traces and the related toolchains enable the simulation of exec
 This section provides a step-by-step guide on collecting traces and converting them into Chakra traces. For a detailed, practical example of this process, refer to the following section on collecting traces for matrix multiplication.
 
 ### Collecting PyTorch Execution Traces
-To begin, you must collect PyTorch execution traces from a PyTorch model's execution. This is achieved by using the [ExecutionTraceObserver](https://github.com/pytorch/pytorch/blob/main/torch/csrc/profiler/standalone/execution_trace_observer.cpp) implemented in PyTorch. The process involves instantiating the observer, registering a callback, and initiating profiling. Although you have the flexibility to collect as many execution traces as desired, for training jobs, profiling a single iteration is advisable for optimal results. To gather these traces, set up the observer and control the start and stop of the profiling. Below is a scripting example for profiling execution traces:
+Please note, the procedures described here have been tested and are confirmed to work with PyTorch version 2.1.2. To begin, you must collect PyTorch execution traces from a PyTorch model's execution. This is achieved by using the [ExecutionTraceObserver](https://github.com/pytorch/pytorch/blob/main/torch/csrc/profiler/standalone/execution_trace_observer.cpp) implemented in PyTorch. The process involves instantiating the observer, registering a callback, and initiating profiling. Although you have the flexibility to collect as many execution traces as desired, for training jobs, profiling a single iteration is advisable for optimal results. To gather these traces, set up the observer and control the start and stop of the profiling. Below is a scripting example for profiling execution traces:
 ```
 from torch.profiler import _ExperimentalConfig, ExecutionTraceObserver
 
@@ -105,7 +105,7 @@ $ ./build/astra_analytical/build/bin/AstraSim_Analytical_Congestion_Unaware \
 
 ## 4. Practical Example: Trace Collection for Matrix Multiplication
 ### Collecting PyTorch Execution Traces
-In this section, we demonstrate how to collect Chakra execution traces using a straightforward example of matrix multiplication. First, we start by implementing a function for matrix multiplication in PyTorch. This function, gpu_matrix_multiplication, takes two NumPy arrays as input and performs matrix multiplication on the GPU. 
+It's important to mention that the following example has been tested with PyTorch version 2.1.2. In this section, we demonstrate how to collect Chakra execution traces using a straightforward example of matrix multiplication. First, we start by implementing a function for matrix multiplication in PyTorch. This function, gpu_matrix_multiplication, takes two NumPy arrays as input and performs matrix multiplication on the GPU. 
 ```
 import torch
 import numpy as np
