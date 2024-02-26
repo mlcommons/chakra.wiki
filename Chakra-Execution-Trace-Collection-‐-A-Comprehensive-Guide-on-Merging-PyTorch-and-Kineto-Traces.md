@@ -182,24 +182,10 @@ We integrate the `ExecutionTraceObserver` to collect execution traces during the
 import torch
 import numpy as np
 from torch.profiler import ExecutionTraceObserver
+from torch.profiler import ExecutionTraceObserver, profile
 
-# [Rest of the code remains unchanged]
-
-if __name__ == "__main__":
-    et = ExecutionTraceObserver()
-    et.register_callback("pytorch_et.json")
-    et.start()
-
-    # [Rest of the code remains unchanged]
-
-    et.stop()
-    et.unregister_callback()
-```
-This is the code after modifications.
-```
-import torch
-import numpy as np
-from torch.profiler import ExecutionTraceObserver
+def trace_handler(prof):
+    prof.export_chrome_trace("kineto_trace.json")
 
 def gpu_matrix_multiplication(matrix1: np.ndarray, matrix2: np.ndarray) -> torch.Tensor:
     """
@@ -241,11 +227,21 @@ if __name__ == "__main__":
     matrix_a = np.random.rand(1024, 1024)
     matrix_b = np.random.rand(1024, 1024)
 
-    # Multiply matrices on GPU
-    result_on_gpu = gpu_matrix_multiplication(matrix_a, matrix_b)
-
-    # The result is a PyTorch tensor on the GPU
-    print("Result on GPU:", result_on_gpu)
+    with profile(
+        activities=[
+            torch.profiler.ProfilerActivity.CPU,
+            torch.profiler.ProfilerActivity.CUDA,
+        ],
+        schedule=torch.profiler.schedule(wait=0, warmup=10, active=1),
+        on_trace_ready=trace_handler
+    ) as prof:
+        for epoch in range(20):
+            result_on_gpu = gpu_matrix_multiplication(matrix_a, matrix_b)
+            if epoch == 11:
+                et.stop()
+            if epoch == 10:
+                et.start()
+            prof.step()
 
     et.stop()
     et.unregister_callback()
@@ -281,24 +277,8 @@ After running the program, you will find `pytorch_et.json` in your working direc
       "outputs": [[9,10,0,1048576,4,"cpu"]], "output_shapes": [[1024,1024]], "output_types": ["Tensor(float)"]
     },
 ```
-### Collecting Kineto Traces
-As previously described, there are two methods for collecting Kineto traces. In this example, we will use the `et_replay` approach. The following steps outline the process:
-```
-$ git clone --recurse-submodules git@github.com:facebookresearch/param.git
-$ cd param/train/comms/pt
-$ pip install .
-$ cd ../../compute/python
-$ pip install -r requirements.txt
-$ python setup.py install
-$ python -m tools.et_replay --input <pytorch_execution_trace_path> --warmup-iter 10 --iter 1 --compute --profile-replay
-[2024-01-11 21:24:49,457] et_replay.py:132 [INFO]: FB internals not present
-#Operators to execute:  147
-Tensor count with same identifier but different shapes:0, total tensor: 102
-...
-[2024-01-11 21:24:54,971] utility.py:30 [WARNING]: Chrome profile trace written to /tmp/tmp_20240111_8fcf8c7_2841419.json
-...
-```
-You can find the path to the Kineto trace in the terminal output. In this example, the Kineto trace is saved to `/tmp/tmp_20240111_8fcf8c7_2841419.json`. The JSON nodes can be observed as shown below:
+
+You can find the path to the Kineto trace at `kineto_trace.json`.
 ```
 {
   "schemaVersion": 1,
