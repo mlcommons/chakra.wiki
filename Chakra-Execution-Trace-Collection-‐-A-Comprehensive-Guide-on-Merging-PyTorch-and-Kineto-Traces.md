@@ -23,10 +23,10 @@ Chakra execution traces and the related toolchains enable the simulation of exec
 | **Comms Data** | Yes | No |
 
 ## 3. From Raw Traces to Chakra: A Step-by-Step Conversion Guide
-This section provides a step-by-step guide on collecting traces and converting them into Chakra traces. For a detailed, practical example of this process, refer to the following section on collecting traces for matrix multiplication.
+This section offers a comprehensive guide on collecting traces and converting them into Chakra traces, with a specific focus on simultaneous collection methods for PyTorch execution traces and Kineto traces. For clarity, the collection process for each trace type will be explained individually before detailing the simultaneous collection method. Please note, the procedures described here have been tested and are confirmed to work with PyTorch version 2.1.2. 
 
 ### Collecting PyTorch Execution Traces
-Please note, the procedures described here have been tested and are confirmed to work with PyTorch version 2.1.2. To begin, you must collect PyTorch execution traces from a PyTorch model's execution. This is achieved by using the [ExecutionTraceObserver](https://github.com/pytorch/pytorch/blob/main/torch/csrc/profiler/standalone/execution_trace_observer.cpp) implemented in PyTorch. The process involves instantiating the observer, registering a callback, and initiating profiling. Although you have the flexibility to collect as many execution traces as desired, for training jobs, profiling a single iteration is advisable for optimal results. To gather these traces, set up the observer and control the start and stop of the profiling. Below is a scripting example for profiling execution traces:
+You can collect PyTorch execution traces from a PyTorch model's execution. This is achieved by using the [ExecutionTraceObserver](https://github.com/pytorch/pytorch/blob/main/torch/csrc/profiler/standalone/execution_trace_observer.cpp) implemented in PyTorch. The process involves instantiating the observer, registering a callback, and initiating profiling. Although you have the flexibility to collect as many execution traces as desired, for training jobs, profiling a single iteration is advisable for optimal results. To gather these traces, set up the observer and control the start and stop of the profiling. Below is a scripting example for profiling execution traces:
 ```
 from torch.profiler import _ExperimentalConfig, ExecutionTraceObserver
 
@@ -40,7 +40,7 @@ et.unregister_callback()
 An implementation example of the ExecutionTraceObserver can be found in [the param benchmark code](https://github.com/facebookresearch/param/blob/main/train/compute/python/pytorch/run_benchmark.py), which illustrates how to collect execution traces from PyTorch.
 
 ### Collecting Kineto Traces
-Next, it's essential to collect Kineto traces, which shed light on the GPU operators within the model. There are two primary methods for this: directly incorporating Kineto trace profiling into the PyTorch model, or utilizing `et_replay`. In both approaches, `torch.profiler.profile` must be invoked internally. When using `torch.profiler.profile`, it's important to supply the correct arguments to ensure accurate collection of Kineto traces. Additionally, ensure that prof.step() is called at the end of each iteration. The process includes a warm-up phase, during which the profiler begins tracing but discards the results, followed by an active tracing phase where the profiler traces and records data. Further details can be found in [the PyTorch manual](https://pytorch.org/tutorials/recipes/recipes/profiler_recipe.html#using-profiler-to-analyze-long-running-jobs).
+Next, it's essential to collect Kineto traces, which shed light on the GPU operators within the model. You can collect Kineto traces with `torch.profiler.profile`. When using `torch.profiler.profile`, it's important to supply the correct arguments to ensure accurate collection of Kineto traces. Additionally, ensure that prof.step() is called at the end of each iteration. The process includes a warm-up phase, during which the profiler begins tracing but discards the results, followed by an active tracing phase where the profiler traces and records data. Further details can be found in [the PyTorch manual](https://pytorch.org/tutorials/recipes/recipes/profiler_recipe.html#using-profiler-to-analyze-long-running-jobs).
 ```
 import torch
 
@@ -63,15 +63,40 @@ def main():
         ...
         prof.step()
 ```
-An alternative method is using et_replay to collect Kineto traces. `et_replay` replays collected PyTorch execution traces, allowing for Kineto trace collection through the `profile-replay` argument. After executing the command, you'll find the Kineto trace path in the output messages. This tool's advantage is that adding the PyTorch execution trace observer suffices to collect both types of traces. However, a limitation is its current lack of support for communication operators. You can activate compute operator-only mode with the `--compute` flag, or by default, run et_replay with both compute and communication operators. Additionally, the `--input` argument is applicable for a single PyTorch execution trace. For multiple traces, use MPI and the `--trace_path` argument. For more information, visit [the param repository](https://github.com/facebookresearch/param).
+
+### Simultaneous Collection of PyTorch Execution and Kineto Traces
+To ensure that traces are linked in the following steps, it's essential to collect PyTorch execution traces and Kineto traces simultaneously during model execution. This approach ensures that the traces align perfectly in terms of timing and events. To achieve this, integrate both the ExecutionTraceObserver and Kineto profiling within the same epoch. Here's an adapted example demonstrating this method:
 ```
-$ git clone --recurse-submodules git@github.com:facebookresearch/param.git
-$ cd param/train/comms/pt
-$ pip install .
-$ cd ../../compute/python
-$ pip install -r requirements.txt
-$ python setup.py install
-$ python -m tools.et_replay --input <pytorch_execution_trace_path> --warmup-iter 10 --iter 1 --compute --profile-replay
+import torch
+from torch.profiler import ExecutionTraceObserver, profile
+
+def trace_handler(prof):
+    prof.export_chrome_trace("kineto_trace.json")
+
+def main():
+    et = ExecutionTraceObserver()
+    et.register_callback("pytorch_et.json")
+    et.start()
+
+    with profile(
+        activities=[
+            torch.profiler.ProfilerActivity.CPU,
+            torch.profiler.ProfilerActivity.CUDA,
+        ],
+        schedule=torch.profiler.schedule(wait=0, warmup=10, active=1),
+        on_trace_ready=trace_handler
+    ) as prof:
+        for epoch in ...:
+            ...
+            if epoch == 5:
+                et.stop()
+            if epoch == 4:
+                et.start()
+            ...
+            prof.step()
+
+    et.stop()
+    et.unregister_callback()
 ```
 
 ### Merging Traces with `trace_link.py`
