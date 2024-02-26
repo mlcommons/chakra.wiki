@@ -4,12 +4,15 @@ Currently, ASTRA-Sim supports Chakra trace as its input.
 
 ### Running ASTRA-Sim
 
-Please visit [link](https://astra-sim.github.io/astra-sim-docs/getting-started/argument-workload-config.html#using-chakra-execution-trace-and-kineto-traces-generated-by-pytorch) to see the instructions in detail.
+You should provide the path prefix to the execution trace in --workload-configuration. Please note that ASTRA-sim's naming rule for execution traces follows the format {path prefix}.{npu_id}.et.
+
+Please visit [link](https://astra-sim.github.io/astra-sim-docs/getting-started/argument-workload-config.html#using-chakra-execution-trace-and-kineto-traces-generated-by-pytorch) to see the instructions in detail with example.
 
 ```
 $ git clone --recurse-submodules git@github.com:astra-sim/astra-sim.git
 $ cd ./astra-sim/
 $ ./build/astra_analytical/build.sh
+
 $ ./build/astra_analytical/build/bin/AstraSim_Analytical_Congestion_Unaware \
   --workload-configuration=<Chakra ET Path Prefix> \
   --system-configuration=./inputs/system/FullyConnected.json \
