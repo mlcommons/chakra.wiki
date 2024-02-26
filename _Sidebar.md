@@ -12,7 +12,7 @@
 - **Getting Started**
   - [Installation Guide](Installation-Guide)
   - [Chakra Execution Trace Collection](Chakra-Execution-Trace-Collection-‐-A-Comprehensive-Guide-on-Merging-PyTorch-and-Kineto-Traces)
-  - [Running Simulation with Chakra](Running-Simulation-with-Chakra)
+  - [Running Simulation with Chakra](https://astra-sim.github.io/astra-sim-docs/getting-started/argument-workload-config.html#using-chakra-execution-trace-and-kineto-traces-generated-by-pytorch)
 - **Resources**
   - [Publications](Research-Papers)
   - [Videos](Videos)
