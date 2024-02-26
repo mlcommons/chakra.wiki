@@ -12,7 +12,7 @@
 - **Getting Started**
   - [Installation Guide](Installation-Guide)
   - [Chakra Execution Trace Collection](Chakra-Execution-Trace-Collection-‐-A-Comprehensive-Guide-on-Merging-PyTorch-and-Kineto-Traces)
-  - [Running-Simulation-with-Chakra](Running Simulation with Chakra)
+  - [Running-Simulation-with-Chakra](Running-Simulation-with-Chakra)
 - **Resources**
   - [Publications](Research-Papers)
   - [Videos](Videos)
