@@ -1,4 +1,4 @@
-The Chakra schema is structured using Protocol Buffers (protobuf), a tool for serializing structured data. This schema is specifically designed to detail the structure of execution traces within the Chakra framework. Below is an outline of the schema's components:
+The Chakra schema is structured using Protocol Buffers (protobuf), a tool for serializing structured data. This schema is specifically designed to detail the structure of execution traces within the Chakra framework. Below is an outline of the primary components of the schema.  For more in-depth details, please visit the [Chakra GitHub repository](https://github.com/mlcommons/chakra/blob/main/et_def/et_def.proto).
 
 ### Node
 This entity represents an individual node within the execution graph, encapsulating various critical details such as its ID, name, type, control and data dependencies, timing metrics, and input/output specifics, along with other attributes.
@@ -76,6 +76,3 @@ Outlines the input/output characteristics for nodes, detailing the data's values
 | values  | string |
 | shapes  | string |
 | types   | string |
-
-### Remarks
-For more detailed information, please visit the [Chakra GitHub repository](https://github.com/mlcommons/chakra/blob/main/et_def/et_def.proto).
