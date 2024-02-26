@@ -40,7 +40,7 @@ This table enumerates possible types of nodes within the execution trace, includ
 | doc_string    | string        |
 | value         | oneof         |
 
-### CollectiveCommType
+### CollectiveCommType (Enum Table)
 An enumeration of different types of collective communication operations, such as all-reduce, broadcast, and barrier, relevant for parallel computing scenarios.
 
 | Collective Communication Type | Value |
