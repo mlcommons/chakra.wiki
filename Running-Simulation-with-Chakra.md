@@ -1,0 +1,2 @@
+# Running Simulation
+Finally, this section covers running the traces on a simulator for performance estimation and design space exploration. You should provide the path prefix to the execution trace in --workload-configuration. Please note that ASTRA-sim's naming rule for execution traces follows the format {path prefix}.{npu_id}.et.
