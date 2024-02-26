@@ -221,7 +221,6 @@ def gpu_matrix_multiplication(matrix1: np.ndarray, matrix2: np.ndarray) -> torch
 if __name__ == "__main__":
     et = ExecutionTraceObserver()
     et.register_callback("pytorch_et.json")
-    et.start()
 
     # Define larger matrices (1024x1024) using NumPy
     matrix_a = np.random.rand(1024, 1024)
@@ -243,7 +242,6 @@ if __name__ == "__main__":
                 et.start()
             prof.step()
 
-    et.stop()
     et.unregister_callback()
 ```
 
