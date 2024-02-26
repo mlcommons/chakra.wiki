@@ -1,3 +1,6 @@
+Chakra is a framework created to support multiple simulators with the aim of advancing performance benchmarking and co-design through standardized execution traces. It facilitates compatibility and performance evaluation across various machine learning models, software, and hardware, enhancing the co-design ecosystem for AI systems.
+Currently, few simulators support Chakra trace as its input.
+
 ### Running ASTRA-Sim
 
 Please visit [link](https://astra-sim.github.io/astra-sim-docs/getting-started/argument-workload-config.html#using-chakra-execution-trace-and-kineto-traces-generated-by-pytorch) to see the instructions in detail.
