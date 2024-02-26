@@ -5,6 +5,7 @@
   - [Discord](https://discord.com/invite/g6KUH6WvMa)
   - [GitHub Repository](https://github.com/mlcommons/chakra/)
 - **Chakra Schema Release Notes**
+  - [Chakra Schema](Chakra-Schema)
   - [v0.0.4](Chakra-Schema-v0.0.4-Release-Notes)
 - **Tools & Applications**
   - [Replay Tools](Home#enhanced-tools-for-downstream-applications)
