@@ -76,3 +76,6 @@ Outlines the input/output characteristics for nodes, detailing the data's values
 | values  | string |
 | shapes  | string |
 | types   | string |
+
+### Remarks
+For more detailed information, please visit the [Chakra GitHub repository](https://github.com/mlcommons/chakra/blob/main/et_def/et_def.proto).
