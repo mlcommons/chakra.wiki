@@ -177,11 +177,10 @@ if __name__ == "__main__":
     # The result is a PyTorch tensor on the GPU
     print("Result on GPU:", result_on_gpu)
 ```
-We integrate the `ExecutionTraceObserver` to collect execution traces during the running of the PyTorch program. We instantiate the ExecutionTraceObserver, register a callback to specify where to save the execution trace (in this case, pytorch_et.json), and start the observer before the matrix multiplication computation. After the computation, we stop and unregister the observer.
+We integrate the `ExecutionTraceObserver` and `profile` to collect traces during the running of the PyTorch program. We instantiate the `ExecutionTraceObserver`, register a callback to specify where to save the execution trace (in this case, `pytorch_et.json`), and start the observer before the matrix multiplication computation. After the computation, we stop and unregister the observer.
 ```
 import torch
 import numpy as np
-from torch.profiler import ExecutionTraceObserver
 from torch.profiler import ExecutionTraceObserver, profile
 
 def trace_handler(prof):
@@ -276,7 +275,7 @@ After running the program, you will find `pytorch_et.json` in your working direc
     },
 ```
 
-You can find the path to the Kineto trace at `kineto_trace.json`.
+You can find the Kineto trace at `kineto_trace.json`.
 ```
 {
   "schemaVersion": 1,
