@@ -106,3 +106,12 @@ $ ./build/astra_analytical/build/bin/AstraSim_Analytical_Congestion_Unaware \
   --remote-memory-configuration=./inputs/remote_memory/analytical/no_memory_expansion.json
 ```
 
+Upon completion, ASTRA-sim will display the number of cycles it took to run the simulation.
+
+```
+ring of node 0, id: 0 dimension: local total nodes in ring: 8 index in ring: 0 offset: 1total nodes in ring: 8
+ring of node 0, id: 0 dimension: local total nodes in ring: 8 index in ring: 0 offset: 1total nodes in ring: 8
+...
+sys[0] finished, 13271344 cycles
+sys[1] finished, 14249000 cycles
+```
