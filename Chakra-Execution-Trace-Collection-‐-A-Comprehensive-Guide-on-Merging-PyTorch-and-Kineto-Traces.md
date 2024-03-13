@@ -115,19 +115,6 @@ $ pip3 install .
 $ python3 -m chakra.et_converter.et_converter --input_type PyTorch --input_filename <PyTorch ET+ Path> --output_filename <Chakra ET Path> --num_dims 1
 ```
 
-### Running Simulation
-Finally, this section covers running the traces on a simulator for performance estimation and design space exploration. You should provide the path prefix to the execution trace in `--workload-configuration`. Please note that ASTRA-sim's naming rule for execution traces follows the format {path prefix}.{npu_id}.et.
-```
-$ git clone --recurse-submodules git@github.com:astra-sim/astra-sim.git
-$ cd ./astra-sim/
-$ ./build/astra_analytical/build.sh
-$ ./build/astra_analytical/build/bin/AstraSim_Analytical_Congestion_Unaware \
-  --workload-configuration=<Chakra ET Path Prefix> \
-  --system-configuration=./inputs/system/FullyConnected.json \
-  --network-configuration=./inputs/network/analytical/FullyConnected.yml \
-  --remote-memory-configuration=./inputs/remote_memory/analytical/no_memory_expansion.json
-```
-
 ## 4. Practical Example: Trace Collection for Matrix Multiplication
 ### Collecting PyTorch Execution Traces
 It's important to mention that the following example has been tested with PyTorch version 2.1.2. In this section, we demonstrate how to collect Chakra execution traces using a straightforward example of matrix multiplication. First, we start by implementing a function for matrix multiplication in PyTorch. This function, gpu_matrix_multiplication, takes two NumPy arrays as input and performs matrix multiplication on the GPU. 
