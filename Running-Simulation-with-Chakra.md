@@ -1,10 +1,11 @@
 Chakra is a framework created to support multiple simulators with the aim of advancing performance benchmarking and co-design through standardized execution traces. It facilitates compatibility and performance evaluation across various machine learning models, software, and hardware, enhancing the co-design ecosystem for AI systems.
 
-Currently, ASTRA-Sim supports Chakra trace as its input.
+Currently, ASTRA-Sim supports Chakra trace as its input. 
 
 ### Using Synthetically Generated Trace (et_generator)
 
-et_generator can be used to define and generate any execution traces, functioning as a test case generator. You can generate execution traces with the following commands:
+et_generator can be used to define and generate any execution traces, functioning as a test case generator. 
+You can generate execution traces with the following commands (Python 2.7 or higher is required):
 
 
 ```
