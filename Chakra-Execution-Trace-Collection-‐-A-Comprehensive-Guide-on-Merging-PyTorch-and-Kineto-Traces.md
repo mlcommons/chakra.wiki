@@ -1,4 +1,4 @@
-**Authors**: Saeed Rashidi, Joongun Park, and Taekyung Heo
+**Authors**: Saeed Rashidi, Joongun Park, Abhilash Kolluri, and Taekyung Heo
 
 ## 1. Introduction
 This document outlines the process of collecting and simulating Chakra execution traces for performance projection and design space exploration using a simulator. This document covers the collection of PyTorch execution traces (ET) and Kineto traces, their linker, and the subsequent conversion into Chakra execution traces, a standardized format that encapsulates both CPU and GPU operation information.
@@ -99,20 +99,31 @@ def main():
     et.unregister_callback()
 ```
 
-### Merging Traces with `trace_link.py`
-Next, you will need to merge the PyTorch execution trace with the Kineto trace. To accomplish this, utilize `trace_link.py`. This tool facilitates the merging of a PyTorch ET and a Kineto trace into a single, unified PyTorch ET+. It is important to note that this merging process must be performed for each pair of PyTorch execution trace and Kineto trace. The commands below guide you through this process:
-```
-$ cd param/train/compute/python
-$ python3 ./tools/trace_link.py --et-file <PyTorch ET Path> --kineto-file <Kineto Trace Path> --exact-match --annotation 'enumerate(DataLoader)#_MultiProcessingDataLoaderIter.__next__'
-```
-
-### Converting to Chakra Execution Trace
-Next, the merged PyTorch execution trace plus trace is converted into the Chakra execution trace, making it suitable for simulation and analysis.
+### Installing Chakra and Param
+Next, we need to install the Chakra and Param.
 ```
 $ git clone --recurse-submodules git@github.com:mlcommons/chakra.git
 $ cd chakra
 $ pip3 install .
-$ python3 -m chakra.et_converter.et_converter --input_type PyTorch --input_filename <PyTorch ET+ Path> --output_filename <Chakra ET Path> --num_dims 1
+```
+
+```
+$ git clone git@github.com:facebookresearch/param.git
+$ cd param/et_replay
+$ git checkout 7b19f586dd8b267333114992833a0d7e0d601630
+$ pip install .
+```
+
+### Merging Traces with `chakra_trace_link`
+Next, you will need to merge the PyTorch execution trace with the Kineto trace. To accomplish this, utilize `chakra_trace_link`. This tool facilitates the merging of a PyTorch ET and a Kineto trace into a single, unified PyTorch ET+. It is important to note that this merging process must be performed for each pair of PyTorch execution trace and Kineto trace. The commands below guide you through this process:
+```
+$ chakra_trace_link --chakra-host-trace /path/to/chakra_host_trace --chakra-device-trace /path/to/chakra_device_trace --output-file /path/to/chakra_host_device_trace.json
+```
+
+### Converting to Chakra Execution Trace with `chakra_converter`
+Next, the merged PyTorch execution trace plus trace is converted into the Chakra execution trace, making it suitable for simulation and analysis.
+```
+$ chakra_converter PyTorch --input /path/to/chakra_host_device_trace.json --output /path/to/chakra_trace
 ```
 
 ## 4. Practical Example: Trace Collection for Matrix Multiplication
