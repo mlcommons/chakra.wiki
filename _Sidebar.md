@@ -11,7 +11,7 @@
 - **Chakra Information**
   - [[TraceLinker] Trace Linking](Chakra-Trace-Linker)
   - [[Converter] Chakra Trace Node](Chakra-Trace-Node-Explanation)
-  - [[Converter] Converting Prcess](Chakra-Converter)
+  - [[Converter] Converting Trace](Chakra-Converter)
 
 - **Tools & Applications**
   - [Replay Tools](Home#enhanced-tools-for-downstream-applications)
