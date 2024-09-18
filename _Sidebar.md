@@ -7,10 +7,11 @@
 - **Chakra Schema Release Notes**
   - [Chakra Schema](Chakra-Schema)
   - [v0.0.4](Chakra-Schema-v0.0.4-Release-Notes)
-- **Chakra Trace Information**
-  - [Chakra Trace Node](Chakra-Trace-Node-Explanation)
-  - [Chakra Converter](Chakra-Converter)
-  - [Chakra Trace Linker](Chakra-Trace-Linker)
+
+- **Chakra Information**
+  - [[TraceLinker] Trace Linking](Chakra-Trace-Linker)
+  - [[Converter] Chakra Trace Node](Chakra-Trace-Node-Explanation)
+  - [[Converter] Converting Prcess](Chakra-Converter)
 
 - **Tools & Applications**
   - [Replay Tools](Home#enhanced-tools-for-downstream-applications)
