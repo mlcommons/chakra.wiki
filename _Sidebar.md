@@ -8,8 +8,8 @@
   - [Chakra Schema](Chakra-Schema)
   - [v0.0.4](Chakra-Schema-v0.0.4-Release-Notes)
 
-- **Overview of the Chakra Framework**
-  - [TraceLinker: Merging Host and Device Execution Traces](Chakra-Trace-Linker)
+- **Chakra Framework Explanation**
+  - [[TraceLinker] Merging Host and Device Execution Traces](Chakra-Trace-Linker)
   - [[Converter] Representing Nodes in Chakra Execution Traces](Chakra-Trace-Node-Explanation)
   - [[Converter] Converting Chakra Traces to Protobuf Format](Chakra-Converter)
   - [[ETFeeder] Feeding Chakra Traces to Simulators](Chakra-ETFeeder)
