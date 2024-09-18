@@ -2,6 +2,8 @@
 
 This document provides an overview of the `PyTorchNode` and `PyTorchNodeType` classes, which are designed to represent nodes in a Chakra execution trace collected from PyTorch applications. These classes facilitate the analysis and understanding of the execution flow and performance characteristics of PyTorch models, especially when utilizing the Chakra framework for distributed and parallel computations.
 
+--- 
+
 ## PyTorchNodeType Enumeration
 
 The `PyTorchNodeType` enumeration categorizes nodes within the execution trace based on their operation types:
