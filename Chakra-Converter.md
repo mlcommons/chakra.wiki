@@ -55,7 +55,3 @@ The conversion process involves several key steps:
 - **Cyclic Dependencies**: The converter ensures that the final execution graph is acyclic. Cyclic dependencies can cause simulations to hang or fail, so they are detected and reported.
 
 - **Dangling Nodes**: Nodes that are neither parents nor children are considered dangling and are removed to simplify the execution graph.
-
-## Conclusion
-
-The `PyTorchNode`, `PyTorchNodeType`, and `PyTorchConverter` classes are essential tools for representing, converting, and analyzing Chakra execution traces from PyTorch applications. By understanding these classes and the conversion process, developers and researchers can gain deeper insights into performance bottlenecks, optimize computations, and enhance the efficiency of distributed training and inference tasks.
