@@ -8,7 +8,7 @@
   - [Chakra Schema](Chakra-Schema)
   - [v0.0.4](Chakra-Schema-v0.0.4-Release-Notes)
 - **Chakra Trace Information**
-  - [Chakra Trace Node Explanation](Chakra-Trace-Node-Explanation)
+  - [[Converter] Chakra Trace Node](Chakra-Trace-Node-Explanation)
 - **Tools & Applications**
   - [Replay Tools](Home#enhanced-tools-for-downstream-applications)
   - [Simulation Tools](Home#enhanced-tools-for-downstream-applications)
