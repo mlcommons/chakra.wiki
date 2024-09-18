@@ -41,7 +41,7 @@ The `PyTorchNode` class encapsulates information about a single node in the exec
 To use the `PyTorchNode` class, you first need to create an instance by providing the schema version and the node data extracted from the execution trace:
 
 ```python
-from your_module import PyTorchNode
+from chakra.src.converter.pytorch_node import PyTorchNode
 
 schema_version = "1.0.3-chakra.0.0.4"
 node_data = {
