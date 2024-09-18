@@ -1,117 +1,72 @@
-We use `pip` to install/uninstall the `chakra` package:
-```shell
+# Chakra User Guide
+## Installation
+### Step 1: Set up a Virtual Environment
+It's advisable to create a virtual environment using Python 3.10.2.
+
+```bash
+# Create a virtual environment
+$ python3 -m venv chakra_env
+
+# Activate the virtual environment
+$ source chakra_env/bin/activate
+```
+
+### Step 2: Install Chakra
+With the virtual environment activated, install the Chakra package using pip.
+
+```bash
 # Install package from source
 $ pip install .
 
-# Install latest from github
+# Install latest from GitHub
 $ pip install https://github.com/mlcommons/chakra/archive/refs/heads/main.zip
 
-# Install specific revision from github
+# Install specific revision from GitHub
 $ pip install https://github.com/mlcommons/chakra/archive/ae7c671db702eb1384015bb2618dc753eed787f2.zip
+```
 
-# Uninstall package
+### Step 3: Install PARAM
+Installing PARAM is necessary for Chakra to function properly as it imports essential components from it.
+
+```bash
+$ git clone git@github.com:facebookresearch/param.git
+$ cd param/et_replay
+$ git checkout 7b19f586dd8b267333114992833a0d7e0d601630
+$ pip install .
+```
+
+### Step 4: Uninstalling Chakra
+To uninstall Chakra, use the following command within the virtual environment.
+
+```bash
 $ pip uninstall chakra
 ```
 
-## Execution Trace Converter (et_converter)
-This tool converts execution traces into the Chakra format.
-This converter supports three types of formats: ASTRA-sim text files, FlexFlow, and PyTorch.
-
-You can use the following commands for each input type.
-
-### ASTRA-sim Text Files
-```shell
-$ python -m chakra.et_converter.et_converter\
-    --input_type Text\
-    --input_filename <input_filename>\
-    --output_filename <output_filename>\
-    --num_npus <num_npus>\
-    --num_dims <num_dims>\
-    --num_passes <num_passes>
+## Tools Overview
+### Execution Trace Link (chakra_trace_link)
+Merge Chakra host execution trace and Chakra device execution trace to encode GPU operators into the output execution trace.
+```bash
+$ chakra_trace_link \
+    --chakra-host-trace /path/to/chakra_host_trace \
+    --chakra-device-trace /path/to/chakra_device_trace \
+    --output-file /path/to/chakra_host_device_trace.json
 ```
 
-### FlexFlow Execution Graphs
-```shell
-$ python -m chakra.et_converter.et_converter\
-    --input_type FlexFlow\
-    --input_filename <input_filename>\
-    --output_filename <output_filename>\
-    --npu_frequency <npu_frequency>\
-    --num_dims <num_dims>
+### Execution Trace Converter (chakra_converter)
+Converts the execution traces from `chakra_trace_link` into traces in the protobuf format. It is responsible for identifying and encoding dependencies for simulation as well. The converter is designed for any downstream simulators that take Chakra execution traces in the protobuf format. It takes an input file in another format and generates a Chakra execution trace output in the protobuf format.
+```bash
+$ chakra_converter PyTorch \
+    --input /path/to/chakra_host_device_trace.json \
+    --output /path/to/chakra_trace \
+    [--simulate] \
 ```
+* --input: Path to the input file containing the merged Chakra host and device traces in JSON format.
+* --output: Path to the output file where the converted Chakra trace will be saved in protobuf format.
+* --simulate: (Optional) Enable simulation of operators after the conversion for validation and debugging purposes. This option allows simulation of traces without running them through a simulator. Users can validate the converter or simulator against actual measured values using tools like chrome://tracing or https://perfetto.dev/. Read the duration of the timeline and compare the total execution time against the final simulation time of a trace. Disabled by default because it takes a long time.
 
-### PyTorch Execution Graphs
-```shell
-$ python -m chakra.et_converter.et_converter\
-    --input_type PyTorch\
-    --input_filename <input_filename>\
-    --output_filename <output_filename>\
-    --num_dims <num_dims>
-```
-
-## Execution Trace Generator (et_generator)
-This is an execution trace generator that generates synthetic execution traces.
-A user can define a new function in the generator to generate new synthetic execution traces.
-You can follow the commands below to run the generator.
-```shell
-$ python -m chakra.et_generator.et_generator\
-    --num_npus <num_npus>\
-    --num_dims <num_dims>
-```
-
-## Execution Trace Visualizer (et_visualizer)
-This tool visualizes a given execution trace (ET) by converting the ET to a graph in various supported formats: PDF, Graphviz (dot), or GraphML.
-The output format is determined by the file extension (postfix) of the output filename.
-For PDF and Graphviz formats, use ".pdf" and ".dot" extensions respectively.
-For GraphML, suitable for visualizing large-scale graphs, use the ".graphml" extension. 
-The PDF and Graphviz formats are generated using the Graphviz library, while the GraphML format is generated using the NetworkX library. 
-Graphviz files can be visualized with a Graphviz viewer such as https://dreampuf.github.io/GraphvizOnline/.
-For visualizing GraphML files, you can use Gephi (https://gephi.org/).
-
-Run the tool with the following command:
-```shell
-$ python -m chakra.et_visualizer.et_visualizer\
-    --input_filename <input_filename>\
-    --output_filename <output_filename>
-```
-
-The input_filename is the path to the execution trace you want to visualize, and the output_filename is the name of the output file you want to create.
-Remember to specify the correct extension in the output_filename to select the desired output format.
-
-## Timeline Visualizer (timeline_visualizer)
-This tool visualizes the execution timeline of a given execution trace (ET).
-
-You can run this timeline visualizer with the following command.
-```shell
-$ python -m chakra.timeline_visualizer.timeline_visualizer\
-    --input_filename <input_filename>\
-    --output_filename <output_filename>\
-    --num_npus <num_npus>\
-    --npu_frequency <npu_frequency>
-```
-
-The input file is an execution trace file in csv, and the output file is a json file.
-The input file format is shown below.
-```csv
-issue,<dummy_str>=npu_id,<dummy_str>=curr_cycle,<dummy_str>=node_id,<dummy_str>=node_name
-callback,<dummy_str>=npu_id,<dummy_str>=curr_cycle,<dummy_str>=node_id,<dummy_str>=node_name
-issue,<dummy_str>=npu_id,<dummy_str>=curr_cycle,<dummy_str>=node_id,<dummy_str>=node_name
-issue,<dummy_str>=npu_id,<dummy_str>=curr_cycle,<dummy_str>=node_id,<dummy_str>=node_name
-callback,<dummy_str>=npu_id,<dummy_str>=curr_cycle,<dummy_str>=node_id,<dummy_str>=node_name
-callback,<dummy_str>=npu_id,<dummy_str>=curr_cycle,<dummy_str>=node_id,<dummy_str>=node_name
-...
-```
-As this tool requires an execution trace of an ET, a simulator has to print out execution traces.
-The output json file is chrome-tracing-compatible.
-When you open the file with `chrome://tracing`, you will see an execution timeline like the one below.
-![](doc/timeline_visualizer.png)
-
-## Execution Trace Feeder (et_feeder)
-This is a trace feeder that feeds dependency-free nodes to a simulator.
-Therefore, a simulator has to import this feeder as a library.
-Currently, ASTRA-sim is the only simulator that supports the trace feeder.
-You can run execution traces on ASTRA-sim with the following commands.
-```
+### Execution Trace Feeder (et_feeder)
+The Execution Trace Feeder (et_feeder) is a C++ library designed to feed Chakra traces into any compatible C++ simulator. This library specifically provides dependency-free nodes to a simulator, which must import the feeder as a library. Currently, ASTRA-sim is the only simulator that supports this trace feeder. Below are the commands to run execution traces on ASTRA-sim:
+```bash
 $ git clone --recurse-submodules git@github.com:astra-sim/astra-sim.git
 $ cd astra-sim
 $ git checkout Chakra
@@ -123,18 +78,46 @@ $ ./build/astra_analytical/build.sh -c
 
 $ cd extern/graph_frontend/chakra/
 $ python -m chakra.et_generator.et_generator\
-    --num_npus <num_npus>\
-    --num_dims <num_dims>
+    --num_npus <num_npus>
 
 $ cd -
 $ ./run.sh
 ```
 
-## Execution Trace Jsonizer (et_jsonizer)
-This tool prints the nodes within execution traces for better comprehension.
-The printed information includes the node's id, name, type, and any associated metadata, which are all outputted in a user-friendly text format.
+### Execution Trace Visualizer (chakra_visualizer)
+This tool visualizes execution traces in various formats. Here is an example command:
+
+```bash
+$ chakra_visualizer \
+    --input_filename /path/to/chakra_et
+    --output_filename /path/to/output.[graphml|pdf|dot]
 ```
-$ python -m chakra.et_jsonizer.et_jsonizer\
-    --input_filename <input_filename>\
-    --output_filename <output_filename>
+
+### Execution Trace Jsonizer (chakra_jsonizer)
+Provides a readable JSON format of execution traces:
+
+```bash
+$ chakra_jsonizer \
+    --input_filename /path/to/chakra_et \
+    --output_filename /path/to/output_json
 ```
+
+### Timeline Visualizer (chakra_timeline_visualizer)
+Visualizes the execution timeline of traces. This tool serves as a reference implementation for visualizing the simulation of Chakra traces. After simulating Chakra traces, you can visualize the timeline of operator executions. Update the simulator to present when operators are issued and completed. Below is the format needed:
+```csv
+issue,<dummy_str>=npu_id,<dummy_str>=curr_cycle,<dummy_str>=node_id,<dummy_str>=node_name
+callback,<dummy_str>=npu_id,<dummy_str>=curr_cycle,<dummy_str>=node_id,<dummy_str>=node_name
+...
+```
+
+You can visualize the timeline with the command below.
+```bash
+$ chakra_timeline_visualizer \
+    --input_filename /path/to/input.csv \
+    --output_filename /path/to/output.json \
+    --num_npus 4 \
+    --npu_frequency 1.5GHz
+```
+
+When you open the output file with `chrome://tracing`, you will see an execution timeline like the one below.
+![](doc/timeline_visualizer.png)
