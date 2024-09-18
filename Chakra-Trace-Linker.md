@@ -13,7 +13,7 @@ The `TraceLinker` class is the core component of the Chakra Trace Linking Tool. 
 - **Loading Traces**: Uses `ChakraHostTraceLoader` and `ChakraDeviceTraceLoader` to load host and device traces, respectively.
 - **Enforcing Inter-Thread Order**: Identifies significant gaps in execution within threads to establish dependencies between operation groups across different threads.
 - **Linking Traces**: Maps host operations to corresponding device operations, aligning CPU and GPU activities based on unique identifiers and timestamps.
-- **Constructing Enhanced Trace Data**: Combines enriched information into a single data structure representing the enhanced Chakra execution trace (ET+).
+- **Constructing Enhanced Trace Data**: Combines enriched information into a single data structure representing the enhanced Chakra execution trace (ET+ or Chakra HDT).
 - **Dumping Output**: Writes the enhanced trace data to the specified output file in JSON format.
 
 ### Key Components and Methods
