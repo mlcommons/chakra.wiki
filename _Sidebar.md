@@ -10,8 +10,7 @@
 - **Chakra Trace Information**
   - [Chakra Trace Node](Chakra-Trace-Node-Explanation)
   - [Chakra Converter](Chakra-Converter)
-  - [Chakra Trace Linker](Chakra-Converter)
-
+  - [Chakra Trace Linker](Chakra-Trace-Linker)
 
 - **Tools & Applications**
   - [Replay Tools](Home#enhanced-tools-for-downstream-applications)
