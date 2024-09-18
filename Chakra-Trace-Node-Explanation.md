@@ -29,12 +29,12 @@ The `PyTorchNode` class encapsulates information about a single node in the exec
 - **ts**: The timestamp when the node's operation started.
 - **cat**: The category of the node, often used to identify the type of operation or event.
 - **stream**: The compute stream associated with the node, relevant for GPU operations.
-- **pg_name**: The process group name used for inter-GPU communication, if applicable.
+- **pg_name**: The process group name used for inter-GPU communication, encoded as "" if not existed.
 - **data_deps**: A list of parent nodes that the current node depends on for data.
 - **children**: A list of child nodes that are called or executed within the context of the current node.
 - **gpu_children**: A list of child nodes specifically representing GPU operations.
-- **record_param_comms_node**: An optional reference to a corresponding `record_param_comms` node, if present.
-- **nccl_node**: An optional reference to a corresponding NCCL (NVIDIA Collective Communications Library) node, if present.
+- **record_param_comms_node**: An **optional ** reference to a corresponding `record_param_comms` node, if present.
+- **nccl_node**: An **optional ** reference to a corresponding NCCL (NVIDIA Collective Communications Library) node, if present.
 
 ### Usage
 
