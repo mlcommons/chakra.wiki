@@ -36,19 +36,6 @@ The `PyTorchNode` class encapsulates information about a single node in the exec
 - **record_param_comms_node**: An optional reference to a corresponding `record_param_comms` node, if present.
 - **nccl_node**: An optional reference to a corresponding NCCL (NVIDIA Collective Communications Library) node, if present.
 
-### Key Methods and Properties
-
-- **parse_data(node_data)**: Parses the node data based on the provided schema version to initialize the node's attributes.
-- **get_op_type()**: Determines the type of operation the node represents, returning one of the `PyTorchNodeType` enumeration values.
-- **is_cpu_op()**: Returns `True` if the node represents a CPU operation.
-- **is_gpu_op()**: Returns `True` if the node represents a GPU operation.
-- **add_data_dep(parent_node)**: Adds a data-dependent parent node to the current node.
-- **add_child(child_node)**: Adds a child node to the current node's list of children.
-- **add_gpu_child(gpu_child_node)**: Adds a GPU-specific child node to the current node's list of GPU children.
-- **is_record_param_comms_op()**: Returns `True` if the node represents a `record_param_comms` operation.
-- **is_nccl_op()**: Returns `True` if the node represents an NCCL operation.
-- **comm_size**: A property that calculates the communication size for the node based on its inputs, useful for analyzing communication overhead in distributed operations.
-
 ### Usage
 
 To use the `PyTorchNode` class, you first need to create an instance by providing the schema version and the node data extracted from the execution trace:
@@ -76,25 +63,6 @@ node_data = {
 node = PyTorchNode(schema_version, node_data)
 ```
 
-Once the node is instantiated, you can access its attributes and methods to analyze the execution trace:
-
-```python
-# Determine the operation type
-operation_type = node.get_op_type()
-
-# Check if it's a GPU operation
-if node.is_gpu_op():
-    print(f"Node {node.id} is a GPU operation.")
-
-# Add a data dependency
-parent_node = ...  # Assume this is another PyTorchNode instance
-node.add_data_dep(parent_node)
-
-# Calculate communication size
-communication_size = node.comm_size
-print(f"Communication size for node {node.id}: {communication_size} bytes")
-```
-
 ### Supported Schema Versions
 
 The `PyTorchNode` class supports the following schema versions for parsing node data:
@@ -105,17 +73,6 @@ The `PyTorchNode` class supports the following schema versions for parsing node 
 
 Using an unsupported schema version will result in a `ValueError` during initialization.
 
-### Notes
-
-- The class is designed to be flexible and can be extended to support additional schema versions as needed.
-- The `comm_size` property depends on the `PyTorchTensor` class (imported from `.pytorch_tensor`), which should be defined in your codebase to represent tensor information.
-- Exception handling is included to provide informative error messages when unsupported schema versions or data types are encountered.
-- The class relies on a mapping of data types to their sizes (`data_type_size_map`) for calculating communication sizes. If you encounter an unsupported data type, you may need to update this mapping.
-
 ## Conclusion
 
-The `PyTorchNode` and `PyTorchNodeType` classes are essential tools for representing and analyzing nodes within a Chakra execution trace. They provide a structured way to access node information, determine operation types, and understand the relationships between different operations in a PyTorch model's execution. By utilizing these classes, developers and researchers can gain deeper insights into performance bottlenecks, optimize computations, and enhance the efficiency of distributed training and inference tasks.
-
----
-
-Feel free to extend this explanation with additional details or examples that are relevant to your specific use case or application.
+The `PyTorchNode` and `PyTorchNodeType` classes are for representing and analyzing nodes within a Chakra execution trace. They provide a structured way to access node information, determine operation types, and understand the relationships between different operations in a PyTorch model's execution. .
