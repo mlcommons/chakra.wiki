@@ -119,5 +119,4 @@ $ chakra_timeline_visualizer \
     --npu_frequency 1.5GHz
 ```
 
-When you open the output file with `chrome://tracing`, you will see an execution timeline like the one below.
-![image](https://github.com/user-attachments/assets/26ad6121-d9b6-4e06-b542-156e9d555a34)
+You can open the output file with `chrome://tracing`.
