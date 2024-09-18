@@ -45,22 +45,25 @@ from your_module import PyTorchNode
 
 schema_version = "1.0.3-chakra.0.0.4"
 node_data = {
-    "id": "node_123",
-    "name": "matmul",
-    "inputs": {
-        "values": [...],
-        "types": ["Tensor(float32)", "Tensor(float32)"]
-    },
-    "outputs": {...},
-    "inclusive_dur": 120.5,
-    "exclusive_dur": 80.0,
-    "ts": 1627583948.123456,
-    "cat": "Operator",
-    "stream": 1,
-    # Additional node data...
-}
+        "id": 2,
+        "name": "node2",
+        "ctrl_deps": 1,
+        "inputs": {"values": [], "shapes": [], "types": []},
+        "outputs": {"values": [], "shapes": [], "types": []},
+        "attrs": [
+            {"name": "rf_id", "type": "uint64", "value": 2},
+            {"name": "fw_parent", "type": "uint64", "value": 0},
+            {"name": "seq_id", "type": "int64", "value": -1},
+            {"name": "scope", "type": "uint64", "value": 7},
+            {"name": "tid", "type": "uint64", "value": 1},
+            {"name": "fw_tid", "type": "uint64", "value": 0},
+            {"name": "op_schema", "type": "string", "value": ""},
+        ],
+        # Additional node data...
+        "exclusive_dur": 30,
+    }
 
-node = PyTorchNode(schema_version, node_data)
+node = PyTorchNode(schema_version , node_data)
 ```
 
 ### Supported Schema Versions
