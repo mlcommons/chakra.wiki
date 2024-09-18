@@ -120,4 +120,4 @@ $ chakra_timeline_visualizer \
 ```
 
 When you open the output file with `chrome://tracing`, you will see an execution timeline like the one below.
-![](doc/timeline_visualizer.png)
+![image](https://github.com/user-attachments/assets/26ad6121-d9b6-4e06-b542-156e9d555a34)
