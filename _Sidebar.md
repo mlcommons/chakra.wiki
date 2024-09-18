@@ -12,6 +12,7 @@
   - [[TraceLinker] Trace Linking](Chakra-Trace-Linker)
   - [[Converter] Chakra Trace Node](Chakra-Trace-Node-Explanation)
   - [[Converter] Converting Trace](Chakra-Converter)
+  - [[ETFeeder] Feeding Trace](Chakra-ETFeeder)
 
 - **Tools & Applications**
   - [Replay Tools](Home#enhanced-tools-for-downstream-applications)
