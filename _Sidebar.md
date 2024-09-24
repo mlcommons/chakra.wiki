@@ -8,12 +8,6 @@
   - [Chakra Schema](Chakra-Schema)
   - [v0.0.4](Chakra-Schema-v0.0.4-Release-Notes)
 
-- **Chakra Framework Explanation**
-  - [[TraceLinker] Merging Host and Device Execution Traces](Chakra-Trace-Linker)
-  - [[Converter] Representing Nodes in Chakra Execution Traces](Chakra-Trace-Node-Explanation)
-  - [[Converter] Converting Chakra Traces to Protobuf Format](Chakra-Converter)
-  - [[ETFeeder] Feeding Chakra Traces to Simulators](Chakra-ETFeeder)
-
 - **Tools & Applications**
   - [Replay Tools](Home#enhanced-tools-for-downstream-applications)
   - [Simulation Tools](Home#enhanced-tools-for-downstream-applications)
@@ -21,6 +15,11 @@
   - [Installation Guide](Installation-Guide)
   - [Chakra Execution Trace Collection](Chakra-Execution-Trace-Collection-‐-A-Comprehensive-Guide-on-Merging-PyTorch-and-Kineto-Traces)
   - [Running Simulation with Chakra](Running-Simulation-with-Chakra)
+- **Chakra Framework Explanation**
+  - [[TraceLinker] Merging Host and Device Execution Traces](Chakra-Trace-Linker)
+  - [[Converter] Representing Nodes in Chakra Execution Traces](Chakra-Trace-Node-Explanation)
+  - [[Converter] Converting Chakra Traces to Protobuf Format](Chakra-Converter)
+  - [[ETFeeder] Feeding Chakra Traces to Simulators](Chakra-ETFeeder)
 - **Resources**
   - [Publications](Research-Papers)
   - [Videos](Videos)
