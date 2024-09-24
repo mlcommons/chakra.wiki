@@ -2,7 +2,7 @@
 
 ## Introduction
 
-The **Chakra Framework** is a comprehensive suite of tools designed to facilitate the performance analysis and optimization of PyTorch applications, particularly in distributed and parallel computing environments. By providing mechanisms to collect, merge, convert, and simulate execution traces, Chakra enables developers and researchers to gain deep insights into the execution flow of their applications, identify bottlenecks, and enhance performance.
+The **Chakra Framework** is a comprehensive suite of tools designed to facilitate the performance analysis and optimization of PyTorch applications, particularly in distributed and parallel computing environments. By providing mechanisms to merge, convert, and simulate execution traces, Chakra enables developers and researchers to gain deep insights into the execution flow of their applications, identify bottlenecks, and enhance performance.
 
 <p align="center">
   <img width="505" a lt="Screenshot 2024-01-03 at 4 10 32 PM" src="https://github.com/mlcommons/chakra/assets/7621438/67228699-cec5-4a4d-b03e-e76647a80ce8">
@@ -10,7 +10,7 @@ The **Chakra Framework** is a comprehensive suite of tools designed to facilitat
 
 ## Key Components
 
-The Chakra Framework consists of several interconnected components that work together to provide a seamless workflow from trace collection to simulation:
+The Chakra Framework consists of several interconnected components that work together to provide a workflow from trace collection to simulation:
 
 ### 1. TraceLinker: Merging Host and Device Execution Traces
 
@@ -58,15 +58,6 @@ The Chakra Framework provides a structured workflow to analyze and optimize PyTo
 
 ---
 
-## Benefits of the Chakra Framework
-
-- **Comprehensive Analysis**: Gain detailed insights into both CPU and GPU operations within your application.
-- **Accurate Dependency Modeling**: Respect data dependencies between operations, crucial for realistic simulation and analysis.
-- **Extensibility**: Modular design allows for customization and extension to meet specific research or development needs.
-- **Performance Optimization**: Identify and address performance bottlenecks, leading to more efficient and scalable applications.
-
----
-
 ## Getting Started
 
 Follow these steps to begin using the Chakra Framework:
@@ -83,24 +74,9 @@ Run your PyTorch application with tracing enabled to generate the host and devic
 
 Use the `TraceLinker` to merge the host and device traces:
 
-```bash
-$ chakra_trace_link \
-    --chakra-host-trace /path/to/chakra_host_trace.json \
-    --chakra-device-trace /path/to/chakra_device_trace.json \
-    --output-file /path/to/chakra_host_device_trace.json \
-    --log-level INFO
-```
-
 ### 4. Convert Traces Using PyTorchConverter
 
 Convert the merged trace into protobuf format:
-
-```bash
-$ chakra_converter \
-    --input-file /path/to/chakra_host_device_trace.json \
-    --output-file /path/to/converted_trace.pb \
-    --simulate False
-```
 
 ### 5. Feed Traces to Simulator Using ETFeeder
 
@@ -120,5 +96,4 @@ Integrate the `ETFeeder` into your simulation environment to feed the converted 
 
 ## Conclusion
 
-The Chakra Framework offers a powerful set of tools for performance analysis and optimization of PyTorch applications. By providing a complete workflow from trace collection to simulation, it enables developers and researchers to deeply understand their applications' execution behavior. Leveraging the Chakra Framework can lead to significant performance improvements and better utilization of computing resources in distributed and parallel environments.
-
+The Chakra Framework offers a powerful set of tools for performance analysis and optimization of PyTorch applications. By providing a complete workflow from trace collection to simulation, it enables developers and researchers to deeply understand their applications' execution behavior. 
