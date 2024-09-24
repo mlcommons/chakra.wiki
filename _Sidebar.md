@@ -16,6 +16,7 @@
   - [Chakra Execution Trace Collection](Chakra-Execution-Trace-Collection-‐-A-Comprehensive-Guide-on-Merging-PyTorch-and-Kineto-Traces)
   - [Running Simulation with Chakra](Running-Simulation-with-Chakra)
 - **Chakra Framework Explanation**
+  - [Overview](Chakra-framework-overview)
   - [[TraceLinker] Merging Host and Device Execution Traces](Chakra-Trace-Linker)
   - [[Converter] Representing Nodes in Chakra Execution Traces](Chakra-Trace-Node-Explanation)
   - [[Converter] Converting Chakra Traces to Protobuf Format](Chakra-Converter)
