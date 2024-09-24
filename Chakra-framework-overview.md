@@ -58,32 +58,6 @@ The Chakra Framework provides a structured workflow to analyze and optimize PyTo
 
 ---
 
-## Getting Started
-
-Follow these steps to begin using the Chakra Framework:
-
-### 1. Install the Chakra Framework
-
-Ensure you have all necessary dependencies installed and that the Chakra tools are properly set up in your environment.
-
-### 2. Collect Execution Traces
-
-Run your PyTorch application with tracing enabled to generate the host and device traces.
-
-### 3. Link Traces Using TraceLinker
-
-Use the `TraceLinker` to merge the host and device traces:
-
-### 4. Convert Traces Using PyTorchConverter
-
-Convert the merged trace into protobuf format:
-
-### 5. Feed Traces to Simulator Using ETFeeder
-
-Integrate the `ETFeeder` into your simulation environment to feed the converted trace to your simulator.
-
----
-
 ## Additional Resources
 
 - **TraceLinker Documentation**: [TraceLinker: Merging Host and Device Execution Traces](Chakra-Trace-Linker)
