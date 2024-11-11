@@ -49,7 +49,7 @@ By adding a few lines to any PyTorch workload, you can generate the PyTorch Exec
 
 Run the following command.	
 ```	
-# This is a sample script that runs astrasim with the sample chakra files of DLRM that we just created	
+# This is a sample script that runs astrasim with the sample chakra files of {path prefix/trace name}.
 $ ./build/astra_analytical/build/bin/AstraSim_Analytical_Congestion_Unaware \	
   --workload-configuration=./{path prefix/trace name} \	
   --system-configuration=./inputs/system/FullyConnected.json \	
