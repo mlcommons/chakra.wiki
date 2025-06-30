@@ -55,7 +55,7 @@ def main():
         ],
         schedule=torch.profiler.schedule(
             wait=0,
-            warmup=10,
+            warmup=0,
             active=1),
         record_shapes=True,
         on_trace_ready=trace_handler,
@@ -83,7 +83,7 @@ def main():
             torch.profiler.ProfilerActivity.CPU,
             torch.profiler.ProfilerActivity.CUDA,
         ],
-        schedule=torch.profiler.schedule(wait=0, warmup=10, active=1),
+        schedule=torch.profiler.schedule(wait=0, warmup=0, active=1),
         on_trace_ready=trace_handler
     ) as prof:
         for epoch in ...:
@@ -228,7 +228,7 @@ if __name__ == "__main__":
             torch.profiler.ProfilerActivity.CPU,
             torch.profiler.ProfilerActivity.CUDA,
         ],
-        schedule=torch.profiler.schedule(wait=0, warmup=10, active=1),
+        schedule=torch.profiler.schedule(wait=0, warmup=0, active=1),
         on_trace_ready=trace_handler
     ) as prof:
         for epoch in range(20):
