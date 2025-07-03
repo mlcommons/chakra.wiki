@@ -128,7 +128,10 @@ $ chakra_converter PyTorch --input /path/to/chakra_host_device_trace.json --outp
 
 ## 4. Practical Example: Trace Collection for Matrix Multiplication
 ### Collecting PyTorch Execution Traces
-It's important to mention that the following example has been tested with PyTorch version 2.1.2. In this section, we demonstrate how to collect Chakra execution traces using a straightforward example of matrix multiplication. First, we start by implementing a function for matrix multiplication in PyTorch. This function, gpu_matrix_multiplication, takes two NumPy arrays as input and performs matrix multiplication on the GPU. 
+It's important to mention that the following example has been tested with PyTorch version 2.1.2. 
+However, we recommend to use PyTorch 2.5.0 or later version to avoid compatibility issue.
+
+In this section, we demonstrate how to collect Chakra execution traces using a straightforward example of matrix multiplication. First, we start by implementing a function for matrix multiplication in PyTorch. This function, gpu_matrix_multiplication, takes two NumPy arrays as input and performs matrix multiplication on the GPU. 
 ```
 import torch
 import numpy as np
