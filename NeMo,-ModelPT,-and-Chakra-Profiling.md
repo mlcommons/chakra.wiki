@@ -18,6 +18,7 @@ The integration is initialized in `_setup_chakra_profiling()`. This method check
 
 ## How `ModelPT` setsup Chakra profiling 
 The `_setup_chakra_profiling()` method configures Chakra profiling inside NeMo’s `ModelPT` class. It reads the `chakra_profile` section from the model’s configuration and, if enabled, initializes both an `ExecutionTraceObserver` (for host-side traces) and the `Kineto` for device-side traces.
+
 [_setup_chakra_profiling() in ModelPT](https://github.com/NVIDIA/NeMo/blob/6251117f4c12288bd9e12bbbf43b0720153d542f/nemo/core/classes/modelPT.py#L1808)
 
 ```
