@@ -16,7 +16,7 @@ Chakra profiling is integrated as a first-class, opt-in feature within ModelPT a
 
 The integration is initialized in `_setup_chakra_profiling()`. This method checks self.cfg.chakra_profile.enabled, validates trace_dir, and prepares two subdirectories inside it: one for ET outputs (`_chakra_trace_dir`) and one for Kineto outputs (`_kineto_trace_dir`). _setup_chakra_profiling() constructs an `ExecutionTraceObserver` and a `torch.profiler.profile` instance with CPU and CUDA activities and a schedule defined by the specified warmup and active step counts. The ET observer is passed to the profiler through the execution_trace_observer parameter so both traces are driven in sync.
 
-## How `ModelPT` starts Chakra profiling 
+## How `ModelPT` setsup Chakra profiling 
 The `_setup_chakra_profiling()` method configures Chakra profiling inside NeMo’s `ModelPT` class. It reads the `chakra_profile` section from the model’s configuration and, if enabled, initializes both an `ExecutionTraceObserver` (for host-side traces) and the `Kineto` for device-side traces.
 [_setup_chakra_profiling() in ModelPT](https://github.com/NVIDIA/NeMo/blob/6251117f4c12288bd9e12bbbf43b0720153d542f/nemo/core/classes/modelPT.py#L1808)
 
@@ -57,9 +57,40 @@ The `_setup_chakra_profiling()` method configures Chakra profiling inside NeMo�
                 )
 ```
 
+## How `ModelPT` starts Chakra profiling 
+
+The `on_train_batch_start()` method is a PyTorch Lightning hook that executes at the beginning of each training batch.
+In NeMo’s `ModelPT` class, it is extended to trigger the start of Chakra profiling when the configured start step is reached.
+
+[on_train_start() in ModelPT](https://github.com/NVIDIA/NeMo/blob/6251117f4c12288bd9e12bbbf43b0720153d542f/nemo/core/classes/modelPT.py#L1965)
+
+```
+    def on_train_batch_start(self, batch: Any, batch_idx: int, unused: int = 0) -> Optional[int]:
+        """PyTorch Lightning hook:
+        https://pytorch-lightning.readthedocs.io/en/stable/common/lightning_module.html#on-train-batch-start
+        We use it here to enable profiling and dynamic freezing.
+        """
+        if self.device.type == 'cuda':
+            if hasattr(self, '_chakra_profile_enabled'):
+                if self._chakra_profile_enabled and not self._chakra_profile_in_progress:
+                    if (
+                        self.trainer.global_step >= self._chakra_profile_start_step
+                        and self.trainer.global_step <= self._chakra_profile_end_step
+                    ):
+                        logging.info(
+                            f"====== Start chakra profiling from global_step {self.trainer.global_step} ======"
+                        )
+                        self._et.register_callback(str(self._chakra_trace_dir / f'rank-{get_rank()}.json'))
+                        self._prof.start()
+                        self._chakra_profile_in_progress = True
+```
+
+
 ## How `ModelPT` Finalizing Chakra Profiling Steps
 The `on_train_batch_end()` method is a PyTorch hook that executes at the end of each training batch.
 In NeMo’s `ModelPT` class, it is extended to advance or stop Chakra profiling depending on the current training step.
+
+[on_train_batch_end() in ModelPT](https://github.com/NVIDIA/NeMo/blob/6251117f4c12288bd9e12bbbf43b0720153d542f/nemo/core/classes/modelPT.py#L2041)
 
 ```
     def on_train_batch_end(self, outputs, batch: Any, batch_idx: int, unused: int = 0) -> None:
@@ -82,8 +113,11 @@ In NeMo’s `ModelPT` class, it is extended to advance or stop Chakra profiling 
                         self._prof.step()
 ```
 
+When the current global step falls between the configured `start_step` and `end_step` (inclusive), Chakra profiling is initialized for that rank.
+The Execution Trace observer (self._et) is registered to save host-side trace output to the appropriate JSON file in `_chakra_trace_dir`, and the torch.profiler.profile instance (self._prof) is started to record device-side activity.
+
 ## Enabling Chakra Profiling via Hydra Configuration
-To activate Chakra profiling in NeMo’s ModelPT, you need to provide a chakra_profile section in your Hydra configuration file. This section defines when profiling starts and ends, how many warmup and active steps are used, and where the trace files will be stored.
+To activate Chakra profiling in NeMo’s `ModelPT`, you need to provide a chakra_profile section in your Hydra configuration file. This section defines when profiling starts and ends, how many warmup and active steps are used, and where the trace files will be stored.
 
 The parameters are:
 `enabled`: Boolean flag to turn Chakra profiling on (true) or off (false).
@@ -105,6 +139,8 @@ chakra_profile:
 nsys_profile:
   enabled: false               # Must be false when using Chakra profiling
 ```
+
+For more details about Hydra see [here](https://docs.nvidia.com/nemo-framework/user-guide/24.07/nemotoolkit/core/exp_manager.html?highlight=hydra#hydra-multi-run-with-nemo)
 
 You can now integrate Chakra profiling seamlessly into your NeMo training workflows by configuring it directly in your Hydra YAML.
 Once enabled, both the Execution Trace (host-side) and Kineto (device-side) traces will be captured in perfect sync, allowing you to merge them for deep performance analysis.
