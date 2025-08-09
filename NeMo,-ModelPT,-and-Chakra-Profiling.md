@@ -1,17 +1,59 @@
 # Overview
-This page explains how [NVIDIA NeMo](https://github.com/NVIDIA/NeMo) integrates Chakra profiling into its base model class, ModelPT.
+This page explains how [NVIDIA NeMo](https://github.com/NVIDIA/NeMo) integrates Chakra profiling into its base model class, `ModelPT`.
 NeMo (Neural Modules) is a PyTorch-native toolkit for building, training, and deploying state-of-the-art AI models in ASR, NLP, and TTS.
-ModelPT serves as the base PyTorch Lightning module for all NeMo models, providing standardized training, checkpointing, and profiling capabilities.
+`ModelPT` serves as the base PyTorch Lightning module for all NeMo models, providing standardized training, checkpointing, and profiling capabilities.
 
 Chakra profiling is available as an optional feature in ModelPT and enables aligned host-side and device-side execution traces that can be merged for deeper performance analysis.
 
 ## What is NVIDIA NeMo
-NVIDIA NeMo is a PyTorch-native toolkit for building, training, and deploying state-of-the-art AI models across domains such as speech (ASR/TTS), language (NLP/LLM), and multimodal tasks. It provides modular “Neural Modules,” configuration via Hydra/OmegaConf, and training orchestration on single- and multi-GPU systems through Lightning (PyTorch Lightning). NeMo’s collections include ready-to-use models and recipes, while the core layers implement shared infrastructure such as configuration handling, saving/restoring, and distributed training utilities.
+NVIDIA NeMo is a PyTorch-native toolkit for building, training, and deploying state-of-the-art AI models across domains such as speech (ASR/TTS), language (NLP/LLM), and multimodal tasks. It provides modular configurations via Hydra/OmegaConf, and training orchestration on single- and multi-GPU systems through Lightning (PyTorch Lightning). NeMo’s collections include ready-to-use models and recipes, while the core layers implement shared infrastructure such as configuration handling, saving/restoring, and distributed training utilities.
 
 ## What ModelPT is in NeMo
-ModelPT (defined in nemo/core/classes/modelPT.py) is the base class that NeMo models inherit to gain standardized behavior around configuration, data setup, optimization, saving/restoring, and trainer integration. It subclasses Lightning’s LightningModule and NeMo’s Model, and centralizes lifecycle hooks and utilities that every NeMo model relies on. During construction, it normalizes and preserves the provided DictConfig, binds a Lightning Trainer if one is passed, establishes save/restore connectors, and sets a unique model_guid for tracking. It handles dataset setup for training, validation, and test either immediately or deferred until setup(), based on flags in train_ds, validation_ds, and test_ds. It defines the optimization pipeline in setup_optimization() and configure_optimizers(), including optional Megatron-Core optimizer paths, scheduler preparation, and parameter group construction through setup_optimizer_param_groups(). For checkpoints and artifacts, ModelPT implements save_to(), restore_from(), and helpers such as register_artifact() and extract_state_dict_from(). It also manages multi-dataloader validation/test flows via setup_multiple_validation_data(), setup_multiple_test_data(), and the corresponding epoch-end merges. In short, ModelPT is the canonical “model recipe” layer in NeMo that ties together configuration, data, training, profiling, and persistence in a consistent way across tasks.
+`ModelPT` (defined in `nemo/core/classes/modelPT.py`) is the base class that NeMo models inherit to gain standardized behavior around configuration, data setup, optimization, saving/restoring, and trainer integration. It subclasses Lightning’s LightningModule and NeMo’s Model, and centralizes lifecycle hooks and utilities that every NeMo model relies on. In short, ModelPT is the canonical “model recipe” layer in NeMo that ties together configuration, data, training, profiling, and persistence in a consistent way across tasks.
 
-## Enabling Chakra Profiling
+## Enabling Chakra Profiling in `ModelPT`
+
+[_setup_chakra_profiling in ModelPT](https://github.com/NVIDIA/NeMo/blob/6251117f4c12288bd9e12bbbf43b0720153d542f/nemo/core/classes/modelPT.py#L1808)
+```
+ def _setup_chakra_profiling(self):
+        """Enables chakra profiling
+        To use, add the following options to the model config:
+        ## Chakra profiling options
+        chakra_profile:
+            enabled: False
+            start_step: 2  # Global batch to start profiling
+            end_step: 2 # Global batch to end profiling
+            warmup_steps: 0  # Global batch to start profiling
+            active_steps: 1  # Global batch to start profiling
+            trace_dir: None # Path to store the profile output file
+        """
+        if self.cfg.get('chakra_profile', None) is not None:
+            if self.cfg.chakra_profile.get('enabled', False):
+
+                from torch.profiler import ExecutionTraceObserver
+
+                from nemo.utils.env_var_parsing import get_envint
+
+                self._chakra_profile_enabled = True
+                self._chakra_profile_start_step = self.cfg.chakra_profile.get('start_step', 0)
+                self._chakra_profile_end_step = self.cfg.chakra_profile.get('end_step', 0)
+                trace_dir = self.cfg.chakra_profile.get('trace_dir', None)
+
+...
+                self._et = ExecutionTraceObserver()
+                self._prof = torch.profiler.profile(
+                    activities=[
+                        torch.profiler.ProfilerActivity.CPU,
+                        torch.profiler.ProfilerActivity.CUDA,
+                    ],
+                    schedule=torch.profiler.schedule(wait=0, warmup=warmup_steps, active=active_steps),
+                    execution_trace_observer=self._et,
+                )
+```
+
+The `_setup_chakra_profiling()` method configures Chakra profiling inside NeMo’s `ModelPT` class. It reads the `chakra_profile` section from the model’s configuration and, if enabled, initializes both an `ExecutionTraceObserver` (for host-side traces) and the `Kineto` for device-side traces.
+
+
 Chakra profiling is controlled via the chakra_profile section in the NeMo Hydra configuration.
 Key parameters include:
 enabled: Boolean flag to turn profiling on/off.
@@ -22,8 +64,4 @@ warmup_steps / active_steps: Control Kineto’s profiling schedule.
 ## How Chakra is integrated into ModelPT
 Chakra profiling is integrated as a first-class, opt-in feature within ModelPT and is wired through three key areas: configuration, setup, and training-time hooks. The configuration lives under cfg.chakra_profile. When present and enabled, the model will initialize a coordinated ET (Execution Trace) and Kineto capture that runs for a precise global-step window and writes per-rank outputs to dedicated directories.
 
-The integration is initialized in _setup_chakra_profiling(). This method checks self.cfg.chakra_profile.enabled, validates trace_dir, and prepares two subdirectories inside it: one for ET outputs (_chakra_trace_dir) and one for Kineto outputs (_kineto_trace_dir). The directory names include the current SLURM_JOB_ID (read via get_envint) to disambiguate runs. The method reads start_step, end_step, warmup_steps, and active_steps from the config, and enforces that end_step >= start_step. It also establishes a mutual exclusivity constraint with Nsight Systems profiling; if nsys_profile.enabled is true at the same time, the code raises an exception to avoid conflicting profilers. Finally, _setup_chakra_profiling() constructs an ExecutionTraceObserver and a torch.profiler.profile instance with CPU and CUDA activities and a schedule defined by the specified warmup and active step counts. The ET observer is passed to the profiler through the execution_trace_observer parameter so both traces are driven in sync.
-
-The actual start/stop of Chakra profiling happens inside the Lightning training hooks. In on_train_batch_start(), when running on CUDA and Chakra profiling is enabled, the code compares the current trainer.global_step to start_step and end_step. At the first batch where the global step falls within the configured window, it registers the ET callback with a rank-specific filename (rank-<global_rank>.json) under _chakra_trace_dir and calls self._prof.start(). This marks the beginning of the joint ET/Kineto capture for the configured window. The complementary logic runs in on_train_batch_end(). Because Lightning increments global_step before this hook, the method checks whether the just-completed step is at or beyond the configured end boundary. If the end has been reached, it calls self._prof.stop(), exports the Kineto Chrome trace to _kineto_trace_dir with a matching rank-specific filename, unregisters the ET callback to finalize the host-side ET file, and resets the in-progress flag. If the end has not yet been reached but the start already occurred, it advances the profiler schedule with self._prof.step() to roll the warmup/active windows correctly across batches.
-
-As a result, when chakra_profile.enabled is true and the step window is entered, each participating rank writes two files: an ET JSON to _chakra_trace_dir and a Kineto JSON to _kineto_trace_dir. These files are aligned to the same execution window by construction, which is the prerequisite for downstream ET+/Chakra trace linking. The code mirrors the recommended practice for PyTorch ET + Kineto co-capture: synchronize the windows, keep the schedule explicit, and ensure one profiler drives both host and device traces through ExecutionTraceObserver and torch.profiler.profile. The remainder of the file includes parallel integrations for Nsight Systems (_setup_profiling() with nsys_profile) and CUDA memory profiling (memory_profile), with explicit safeguards so they do not conflict with Chakra.
+The integration is initialized in `_setup_chakra_profiling()`. This method checks self.cfg.chakra_profile.enabled, validates trace_dir, and prepares two subdirectories inside it: one for ET outputs (`_chakra_trace_dir`) and one for Kineto outputs (`_kineto_trace_dir`). _setup_chakra_profiling() constructs an `ExecutionTraceObserver` and a `torch.profiler.profile` instance with CPU and CUDA activities and a schedule defined by the specified warmup and active step counts. The ET observer is passed to the profiler through the execution_trace_observer parameter so both traces are driven in sync.
