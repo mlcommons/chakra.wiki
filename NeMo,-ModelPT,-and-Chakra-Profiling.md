@@ -126,12 +126,14 @@ In the context of Chakra profiling, NeMo Launcher allows you to pass profiling p
 To activate Chakra profiling in NeMo’s `ModelPT`, you need to provide a chakra_profile section in your Hydra configuration file. This section defines when profiling starts and ends, how many warmup and active steps are used, and where the trace files will be stored.
 
 The parameters are:
-`enabled`: Boolean flag to turn Chakra profiling on (true) or off (false).
-`start_step`: The global batch step at which profiling should begin.
-`end_step`: The global batch step at which profiling should stop. Must be greater than or equal to start_step.
-`warmup_steps`: Number of steps to run before starting active profiling.
-`active_steps`: Number of steps to capture during each profiling cycle.
-`trace_dir`: Filesystem path to store trace files. This directory must exist before training starts.
+```
+enabled: Boolean flag to turn Chakra profiling on (true) or off (false).
+start_step: The global batch step at which profiling should begin.
+end_step: The global batch step at which profiling should stop. Must be greater than or equal to start_step.
+warmup_steps: Number of steps to run before starting active profiling.
+active_steps: Number of steps to capture during each profiling cycle.
+trace_dir: Filesystem path to store trace files. This directory must exist before training starts.
+```
 
 ```
 chakra_profile:
