@@ -7,11 +7,11 @@ Chakra profiling is available as an optional feature in ModelPT and enables alig
 ## What is NVIDIA NeMo
 NVIDIA NeMo is a PyTorch-native toolkit for building, training, and deploying state-of-the-art AI models across domains such as speech (ASR/TTS), language (NLP/LLM), and multimodal tasks. It provides modular configurations via Hydra/OmegaConf, and training orchestration on single- and multi-GPU systems through Lightning (PyTorch Lightning). NeMo’s collections include ready-to-use models and recipes, while the core layers implement shared infrastructure such as configuration handling, saving/restoring, and distributed training utilities.
 
-## What ModelPT is in NeMo
-`ModelPT` (defined in `nemo/core/classes/modelPT.py`) is the base class that NeMo models inherit to gain standardized behavior around configuration, data setup, optimization, saving/restoring, and trainer integration. It subclasses Lightning’s LightningModule and NeMo’s Model, and centralizes lifecycle hooks and utilities that every NeMo model relies on. In short, ModelPT is the canonical “model recipe” layer in NeMo that ties together configuration, data, training, profiling, and persistence in a consistent way across tasks.
+## What `ModelPT` is in NeMo
+`ModelPT` (defined in `nemo/core/classes/modelPT.py`) is the base class that NeMo models inherit to gain standardized behavior around configuration, data setup, optimization, saving/restoring, and trainer integration. It subclasses Lightning’s LightningModule and NeMo’s Model, and centralizes lifecycle hooks and utilities that every NeMo model relies on. In short, `ModelPT` is the canonical “model recipe” layer in NeMo that ties together configuration, data, training, profiling, and persistence in a consistent way across tasks.
 
-## How Chakra is integrated into ModelPT
-Chakra profiling is integrated as a first-class, opt-in feature within ModelPT and is wired through three key areas: configuration, setup, and training-time hooks. The configuration lives under cfg.chakra_profile. When present and enabled, the model will initialize a coordinated ET (Execution Trace) and Kineto capture that runs for a precise global-step window and writes per-rank outputs to dedicated directories.
+## How Chakra is integrated into `ModelPT`
+Chakra profiling is integrated as a first-class, opt-in feature within `ModelPT` and is wired through three key areas: configuration, setup, and training-time hooks. The configuration lives under cfg.chakra_profile. When present and enabled, the model will initialize a coordinated ET (Execution Trace) and Kineto capture that runs for a precise global-step window and writes per-rank outputs to dedicated directories.
 
 The integration is initialized in `_setup_chakra_profiling()`. This method checks self.cfg.chakra_profile.enabled, validates trace_dir, and prepares two subdirectories inside it: one for ET outputs (`_chakra_trace_dir`) and one for Kineto outputs (`_kineto_trace_dir`). _setup_chakra_profiling() constructs an `ExecutionTraceObserver` and a `torch.profiler.profile` instance with CPU and CUDA activities and a schedule defined by the specified warmup and active step counts. The ET observer is passed to the profiler through the execution_trace_observer parameter so both traces are driven in sync.
 
@@ -116,7 +116,13 @@ In NeMo’s `ModelPT` class, it is extended to advance or stop Chakra profiling 
 When the current global step falls between the configured `start_step` and `end_step` (inclusive), Chakra profiling is initialized for that rank.
 The Execution Trace observer (self._et) is registered to save host-side trace output to the appropriate JSON file in `_chakra_trace_dir`, and the torch.profiler.profile instance (self._prof) is started to record device-side activity.
 
-## Enabling Chakra Profiling via Hydra Configuration
+## Enabling Chakra Profiling via NeMo Launcher and Hydra Configuration
+
+The [NeMo Launcher](https://github.com/NVIDIA/NeMo-Launcher) is a configuration-driven job orchestration framework for training and fine-tuning NeMo models at scale.
+It builds on top of Hydra for hierarchical configuration management and supports launching jobs across a variety of platforms, including single-node, multi-GPU, and multi-node HPC clusters.
+
+In the context of Chakra profiling, NeMo Launcher allows you to pass profiling parameters—such as the chakra_profile section—directly in your YAML config or via command-line overrides. This means you can enable and control profiling behavior without modifying code, making it ideal for reproducible experiments and automated benchmarking workflows.
+
 To activate Chakra profiling in NeMo’s `ModelPT`, you need to provide a chakra_profile section in your Hydra configuration file. This section defines when profiling starts and ends, how many warmup and active steps are used, and where the trace files will be stored.
 
 The parameters are:
