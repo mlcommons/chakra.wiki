@@ -180,6 +180,11 @@ from torch.profiler._pattern_matcher import (
     report_all_anti_patterns,
     SynchronizedDataLoaderPattern,
 )
+```
+This section imports the necessary libraries. `PyTorch` and `TorchVision` provide model definition, training routines, and dataset utilities. `DistributedDataParallel` is used for multi-GPU training, while torch.profiler components such as `ExecutionTraceObserver` and `supported_activities` handle the collection of Execution Trace (ET) and Kineto traces. `_ExperimentalConfig` enables CUDA synchronization for more accurate GPU timestamps.
+
+
+```
 
 def example(rank, use_gpu=True):
     # Register Execution Trace Observer
@@ -188,7 +193,11 @@ def example(rank, use_gpu=True):
     # Define global variable for custom trace_handler
     global g_rank
     g_rank = rank
+```
 
+The example function contains the main training routine that will be executed by each process. `eg_file` stores the path where the ET trace will be saved for the given rank, and `g_rank` is stored as a global variable so it can be referenced when exporting the Kineto trace later.
+
+```
     if use_gpu:
         torch.cuda.set_device(rank)
         model = models.resnet50(weights=models.ResNet50_Weights.IMAGENET1K_V1).to(rank)
@@ -204,7 +213,11 @@ def example(rank, use_gpu=True):
     # or
     # state = powerSGD_hook.PowerSGDState(process_group=None,matrix_approximation_rank=1,start_powerSGD_iter=2)
     # model.register_comm_hook(state, powerSGD_hook.powerSGD_hook)
+```
 
+If GPU usage is enabled, the script sets the current CUDA device based on the rank, loads a pretrained ResNet-50 model, moves it to the appropriate device, and wraps the model in `DistributedDataParallel`. 
+
+```
     transform = T.Compose([T.Resize(256), T.CenterCrop(224), T.ToTensor()])
     trainset = torchvision.datasets.CIFAR10(root='./data', train=True,
                                             download=True, transform=transform)
@@ -218,7 +231,11 @@ def example(rank, use_gpu=True):
         criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.SGD(model.parameters(), lr=0.001, momentum=0.9)
     model.train()
+```
 
+This block prepares the CIFAR-10 training dataset. Images are resized to 256 pixels, center-cropped to 224 pixels, and converted to tensors. A DistributedSampler ensures that each process works on a unique subset of the dataset. The DataLoader uses a batch size of 32 and multiple worker threads for data loading. The loss function is set to cross-entropy, moved to the GPU if applicable. 
+
+```
     print(supported_activities()) # Should Include CUDA
     with torch.profiler.profile(
         activities=supported_activities(),
@@ -252,8 +269,11 @@ def example(rank, use_gpu=True):
                 break
         kineto_file = "./result/device_"+str(g_rank)+".json"
         p.export_chrome_trace(kineto_file)
+```
 
+This is where profiling starts. Both CPU and GPU activities are captured using `supported_activities()`. The schedule specifies no wait, no warmup, and a single active step, ensuring that the ET (`eg_file`) and Kineto (`kineto_file`) traces correspond to the exact same execution window for correct Chakra trace linking. The ET observer is registered to save the host-side trace to `eg_file`, while the Kineto profiler will later export the device-side trace to `kineto_file`. After training ends, the profiler exports the Kineto device trace to kineto_file in Chrome Trace format. At this point, each rank will have both a host trace and a device trace file saved in the ./result directory.
 
+```
 def init_process(rank, size, fn, backend='nccl'):
     """ Initialize the distributed environment. """
     os.environ['MASTER_ADDR'] = '127.0.0.1'
@@ -274,7 +294,7 @@ if __name__ == "__main__":
         p.join()
 ```
 
-To run this PyTorch program and collect execution traces, use the following steps in a virtual environment:
+The init_process function sets up the distributed environment. It configures the master address and port, initializes the NCCL process group for multi-GPU communication, and calls the given training function.
 
 ```
 $ cd ~/
