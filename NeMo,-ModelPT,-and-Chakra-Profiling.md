@@ -11,7 +11,7 @@ NVIDIA NeMo is a PyTorch-native toolkit for building, training, and deploying st
 ## What ModelPT is in NeMo
 `ModelPT` (defined in `nemo/core/classes/modelPT.py`) is the base class that NeMo models inherit to gain standardized behavior around configuration, data setup, optimization, saving/restoring, and trainer integration. It subclasses Lightning’s LightningModule and NeMo’s Model, and centralizes lifecycle hooks and utilities that every NeMo model relies on. In short, ModelPT is the canonical “model recipe” layer in NeMo that ties together configuration, data, training, profiling, and persistence in a consistent way across tasks.
 
-# How Chakra is integrated into ModelPT
+## How Chakra is integrated into ModelPT
 Chakra profiling is integrated as a first-class, opt-in feature within ModelPT and is wired through three key areas: configuration, setup, and training-time hooks. The configuration lives under cfg.chakra_profile. When present and enabled, the model will initialize a coordinated ET (Execution Trace) and Kineto capture that runs for a precise global-step window and writes per-rank outputs to dedicated directories.
 
 The integration is initialized in `_setup_chakra_profiling()`. This method checks self.cfg.chakra_profile.enabled, validates trace_dir, and prepares two subdirectories inside it: one for ET outputs (`_chakra_trace_dir`) and one for Kineto outputs (`_kineto_trace_dir`). _setup_chakra_profiling() constructs an `ExecutionTraceObserver` and a `torch.profiler.profile` instance with CPU and CUDA activities and a schedule defined by the specified warmup and active step counts. The ET observer is passed to the profiler through the execution_trace_observer parameter so both traces are driven in sync.
