@@ -136,6 +136,7 @@ trace_dir: Filesystem path to store trace files. This directory must exist befor
 ```
 
 ```
+...
 chakra_profile:
   enabled: true              # Enable Chakra profiling
   start_step: 5               # Start profiling at global batch step 5
@@ -146,6 +147,7 @@ chakra_profile:
 
 nsys_profile:
   enabled: false               # Must be false when using Chakra profiling
+...
 ```
 
 For more details about Hydra see [here](https://docs.nvidia.com/nemo-framework/user-guide/24.07/nemotoolkit/core/exp_manager.html?highlight=hydra#hydra-multi-run-with-nemo)
