@@ -15,7 +15,7 @@
   - [Installation Guide](Installation-Guide)
   - [Chakra Execution Trace Collection](Chakra-Execution-Trace-Collection-‐-A-Comprehensive-Guide-on-Merging-PyTorch-and-Kineto-Traces)
   - [Running Simulation with Chakra](Running-Simulation-with-Chakra)
-  - [NeMo, ModelPT, and Chakra Profiling](https://github.com/mlcommons/chakra/wiki/NeMo,-ModelPT,-and-Chakra-Profiling)
+  - [NVIDIA NeMo and Chakra Profiling](https://github.com/mlcommons/chakra/wiki/NeMo,-ModelPT,-and-Chakra-Profiling)
 - **Chakra Framework Explanation**
   - [[Overview] Chakra Framework Components](Chakra-framework-overview)
   - [[TraceLinker] Merging Host and Device Execution Traces](Chakra-Trace-Linker)
