@@ -387,7 +387,8 @@ You can find the Kineto trace at `device_[rank].json`.
 ```
 You can also examine the trace using the `chrome://tracing` tool. Simply open a Chrome browser, type the URL into the address bar, and open the kineto trace file.
 
-<img width="2558" height="687" alt="resnet-50" src="https://github.com/user-attachments/assets/2c871abe-2e7a-4a76-a092-321eea0fcb03" />
+<img width="2067" height="397" alt="resnet-50" src="https://github.com/user-attachments/assets/510642cf-5ed8-4859-92b6-bf11445e18bf" />
+
 
 Once you have the PyTorch execution trace and the Kineto trace, the remaining steps to obtain a Chakra execution trace are the same as previously described. Simply follow the steps outlined in the sections for "Merging Traces with trace_link.py" and "Converting to Chakra Execution Trace." By completing these steps, you will successfully convert your collected PyTorch execution traces into the standardized Chakra execution trace format, ready for further analysis or simulation.
 
