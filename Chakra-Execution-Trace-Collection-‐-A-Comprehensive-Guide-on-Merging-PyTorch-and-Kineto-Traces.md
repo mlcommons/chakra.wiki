@@ -126,123 +126,152 @@ Next, the merged PyTorch execution trace plus trace is converted into the Chakra
 $ chakra_converter PyTorch --input /path/to/chakra_host_device_trace.json --output /path/to/chakra_trace
 ```
 
-## 4. Practical Example: Trace Collection for Matrix Multiplication
+## 4. Practical Example: Trace Collection for ResNet-50
 ### Collecting PyTorch Execution Traces
-It's important to mention that the following example has been tested with PyTorch version 2.1.2. 
-However, we recommend to use PyTorch 2.5.0 or later version to avoid compatibility issue.
+We recommend to use PyTorch 2.5.0 or later version to avoid compatibility issue.
 
-In this section, we demonstrate how to collect Chakra execution traces using a straightforward example of matrix multiplication. First, we start by implementing a function for matrix multiplication in PyTorch. This function, gpu_matrix_multiplication, takes two NumPy arrays as input and performs matrix multiplication on the GPU. 
+In this section, we demonstrate how to collect Chakra execution traces using a straightforward example of ResNet-50. First, we start by implementing a function for ResNet-50 in PyTorch. 
 ```
+#!/usr/bin/env python3
+
+import os
+
 import torch
-import numpy as np
+import torch.backends.cudnn as cudnn
+import torch.distributed as dist
+import torch.multiprocessing as mp
+import torch.nn as nn
+import torch.optim
+import torch.profiler
+import torch.utils.data
+import torchvision
+import torchvision.transforms as T
+from torch.nn.parallel import DistributedDataParallel as DDP
+from torchvision import models
 
-def gpu_matrix_multiplication(matrix1: np.ndarray, matrix2: np.ndarray) -> torch.Tensor:
-    """
-    Perform matrix multiplication on the GPU using PyTorch.
+import torch
+import torch.nn as nn
+import torch.optim
+import torch.utils.data
+from torch._C._profiler import _ExperimentalConfig, _ExtraFields_PyCall
+from torch.autograd.profiler import KinetoStepTracker, profile as _profile
+from torch.autograd.profiler_legacy import profile as _profile_legacy
+from torch.profiler import (
+    _utils,
+    DeviceType,
+    ExecutionTraceObserver,
+    kineto_available,
+    profile,
+    ProfilerAction,
+    ProfilerActivity,
+    record_function,
+    supported_activities,
+)
+from torch.profiler._pattern_matcher import (
+    Conv2dBiasFollowedByBatchNorm2dPattern,
+    ExtraCUDACopyPattern,
+    ForLoopIndexingPattern,
+    FP32MatMulPattern,
+    GradNotSetToNonePattern,
+    MatMulDimInFP16Pattern,
+    NamePattern,
+    OptimizerSingleTensorPattern,
+    Pattern,
+    report_all_anti_patterns,
+    SynchronizedDataLoaderPattern,
+)
 
-    Args:
-        matrix1 (np.ndarray): The first input matrix as a NumPy array.
-        matrix2 (np.ndarray): The second input matrix as a NumPy array.
+def example(rank, use_gpu=True):
+    # Register Execution Trace Observer
+    eg_file = "./result/host_" + str(rank) + ".json"
 
-    Returns:
-        torch.Tensor: The result of the matrix multiplication, as a PyTorch tensor.
+    # Define global variable for custom trace_handler
+    global g_rank
+    g_rank = rank
 
-    Raises:
-        ValueError: If matrices have incompatible shapes for multiplication.
-    """
-    if matrix1.shape[1] != matrix2.shape[0]:
-        raise ValueError("Matrices have incompatible shapes for multiplication.")
+    if use_gpu:
+        torch.cuda.set_device(rank)
+        model = models.resnet50(weights=models.ResNet50_Weights.IMAGENET1K_V1).to(rank)
+        model.cuda()
+        cudnn.benchmark = True
+        model = DDP(model, device_ids=[rank])
+    else:
+        model = models.resnet50(weights=models.ResNet50_Weights.IMAGENET1K_V1)
+        model = DDP(model)
 
-    # Convert numpy arrays to PyTorch tensors and set dtype to float
-    matrix1_torch = torch.tensor(matrix1, dtype=torch.float)
-    matrix2_torch = torch.tensor(matrix2, dtype=torch.float)
+    # Use gradient compression to reduce communication
+    # model.register_comm_hook(None, default.fp16_compress_hook)
+    # or
+    # state = powerSGD_hook.PowerSGDState(process_group=None,matrix_approximation_rank=1,start_powerSGD_iter=2)
+    # model.register_comm_hook(state, powerSGD_hook.powerSGD_hook)
 
-    # Transfer tensors to GPU if available
-    if torch.cuda.is_available():
-        matrix1_torch = matrix1_torch.to('cuda')
-        matrix2_torch = matrix2_torch.to('cuda')
+    transform = T.Compose([T.Resize(256), T.CenterCrop(224), T.ToTensor()])
+    trainset = torchvision.datasets.CIFAR10(root='./data', train=True,
+                                            download=True, transform=transform)
+    train_sampler = torch.utils.data.distributed.DistributedSampler(trainset)
+    trainloader = torch.utils.data.DataLoader(trainset, batch_size=32, sampler=train_sampler,
+                                              shuffle=False, num_workers=4)
 
-    # Perform matrix multiplication using GPU
-    result_gpu = torch.matmul(matrix1_torch, matrix2_torch)
+    if use_gpu:
+        criterion = nn.CrossEntropyLoss().to(rank)
+    else:
+        criterion = nn.CrossEntropyLoss()
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.001, momentum=0.9)
+    model.train()
 
-    return result_gpu
+    print(supported_activities()) # Should Include CUDA
+    with torch.profiler.profile(
+        activities=supported_activities(),
+        schedule=torch.profiler.schedule(
+            wait=0, warmup=0, active=1, repeat=1
+        ),
+        with_stack=False,
+        execution_trace_observer=(
+            ExecutionTraceObserver().register_callback(eg_file)
+        ),
+        experimental_config=_ExperimentalConfig(enable_cuda_sync_events=True),
+        record_shapes=True
+    ) as p:
+        for step, data in enumerate(trainloader, 0):
+            print("step:{}".format(step))
+            if use_gpu:
+                inputs, labels = data[0].to(rank), data[1].to(rank)
+            else:
+                inputs, labels = data[0], data[1]
+
+            outputs = model(inputs)
+            loss = criterion(outputs, labels)
+
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()
+            p.step()
+
+            # Changed termination condition
+            if step + 1 >= 1:
+                break
+        kineto_file = "./result/device_"+str(g_rank)+".json"
+        p.export_chrome_trace(kineto_file)
+
+
+def init_process(rank, size, fn, backend='nccl'):
+    """ Initialize the distributed environment. """
+    os.environ['MASTER_ADDR'] = '127.0.0.1'
+    os.environ['MASTER_PORT'] = '29501'
+    dist.init_process_group(backend, rank=rank, world_size=size)
+    fn(rank, size)
 
 if __name__ == "__main__":
-    # Define larger matrices (1024x1024) using NumPy
-    matrix_a = np.random.rand(1024, 1024)
-    matrix_b = np.random.rand(1024, 1024)
+    size = 2 # Two GPUs
+    processes = []
+    mp.set_start_method("spawn")
+    for rank in range(size):
+        p = mp.Process(target=init_process, args=(rank, size, example))
+        p.start()
+        processes.append(p)
 
-    # Multiply matrices on GPU
-    result_on_gpu = gpu_matrix_multiplication(matrix_a, matrix_b)
-
-    # The result is a PyTorch tensor on the GPU
-    print("Result on GPU:", result_on_gpu)
-```
-We integrate the `ExecutionTraceObserver` and `profile` to collect traces during the running of the PyTorch program. We instantiate the `ExecutionTraceObserver`, register a callback to specify where to save the execution trace (in this case, `pytorch_et.json`), and start the observer before the matrix multiplication computation. After the computation, we stop and unregister the observer.
-```
-import torch
-import numpy as np
-from torch.profiler import ExecutionTraceObserver, profile
-
-def trace_handler(prof):
-    prof.export_chrome_trace("kineto_trace.json")
-
-def gpu_matrix_multiplication(matrix1: np.ndarray, matrix2: np.ndarray) -> torch.Tensor:
-    """
-    Perform matrix multiplication on the GPU using PyTorch.
-
-    Args:
-        matrix1 (np.ndarray): The first input matrix as a NumPy array.
-        matrix2 (np.ndarray): The second input matrix as a NumPy array.
-
-    Returns:
-        torch.Tensor: The result of the matrix multiplication, as a PyTorch tensor.
-
-    Raises:
-        ValueError: If matrices have incompatible shapes for multiplication.
-    """
-    if matrix1.shape[1] != matrix2.shape[0]:
-        raise ValueError("Matrices have incompatible shapes for multiplication.")
-
-    # Convert numpy arrays to PyTorch tensors and set dtype to float
-    matrix1_torch = torch.tensor(matrix1, dtype=torch.float)
-    matrix2_torch = torch.tensor(matrix2, dtype=torch.float)
-
-    # Transfer tensors to GPU if available
-    if torch.cuda.is_available():
-        matrix1_torch = matrix1_torch.to('cuda')
-        matrix2_torch = matrix2_torch.to('cuda')
-
-    # Perform matrix multiplication using GPU
-    result_gpu = torch.matmul(matrix1_torch, matrix2_torch)
-
-    return result_gpu
-
-if __name__ == "__main__":
-    et = ExecutionTraceObserver()
-    et.register_callback("pytorch_et.json")
-
-    # Define larger matrices (1024x1024) using NumPy
-    matrix_a = np.random.rand(1024, 1024)
-    matrix_b = np.random.rand(1024, 1024)
-
-    with profile(
-        activities=[
-            torch.profiler.ProfilerActivity.CPU,
-            torch.profiler.ProfilerActivity.CUDA,
-        ],
-        schedule=torch.profiler.schedule(wait=0, warmup=0, active=1),
-        on_trace_ready=trace_handler
-    ) as prof:
-        for epoch in range(20):
-            result_on_gpu = gpu_matrix_multiplication(matrix_a, matrix_b)
-            if epoch == 11:
-                et.stop()
-            if epoch == 10:
-                et.start()
-            prof.step()
-
-    et.unregister_callback()
+    for p in processes:
+        p.join()
 ```
 
 To run this PyTorch program and collect execution traces, use the following steps in a virtual environment:
