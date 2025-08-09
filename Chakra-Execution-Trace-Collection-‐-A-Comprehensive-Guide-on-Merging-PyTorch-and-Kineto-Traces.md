@@ -188,14 +188,15 @@ This section imports the necessary libraries. `PyTorch` and `TorchVision` provid
 
 def example(rank, use_gpu=True):
     # Register Execution Trace Observer
-    eg_file = "./result/host_" + str(rank) + ".json"
+    eg_file = "./host_" + str(rank) + ".json"
+    kineto_file = "./device_" + str(g_rank)+".json"
 
     # Define global variable for custom trace_handler
     global g_rank
     g_rank = rank
 ```
 
-The example function contains the main training routine that will be executed by each process. `eg_file` stores the path where the ET trace will be saved for the given rank, and `g_rank` is stored as a global variable so it can be referenced when exporting the Kineto trace later.
+The example function contains the main training routine that will be executed by each process. `eg_file` and `kineto_file` store the path where the traces will be saved for the given rank.
 
 ```
     if use_gpu:
@@ -267,7 +268,6 @@ This block prepares the CIFAR-10 training dataset. Images are resized to 256 pix
             # Changed termination condition
             if step + 1 >= 1:
                 break
-        kineto_file = "./result/device_"+str(g_rank)+".json"
         p.export_chrome_trace(kineto_file)
 ```
 
@@ -301,51 +301,89 @@ $ cd ~/
 $ python -m venv venv
 $ source venv/bin/activate
 $ pip install numpy torch
-$ python matmul.py
+$ python resnet-50.py
 ```
-After running the program, you will find `pytorch_et.json` in your working directory. When you open it, you can find the following json data.
+
+After running the program, you will find `host_[rank].json` in your working directory. 
+When you open it, you can find the following json data.
+
 ```
 {
-  "schema": "1.0.1", "pid": 2839879, "time": "2024-01-11 21:10:53", "start_ts": 1325266906,
+  "schema": "1.1.1-chakra.0.0.4", "pid": 2784631, "time": "2025-04-11 13:43:51", "start_ts": 2188364098,
   "nodes": [
     {
-      "name": "[pytorch|profiler|execution_trace|thread]", "id": 2, "rf_id": 0, "parent": 1, "fw_parent": 0, "seq_id": -1, "scope": 7, "tid": 1, "fw_tid": 0, "op_schema": "",
-      "inputs": [], "input_shapes": [], "input_types": [],
-      "outputs": [], "output_shapes": [], "output_types": []
+      "id": 2, "name": "[pytorch|profiler|execution_trace|thread]", "ctrl_deps": 1,
+      "inputs": {"values": [], "shapes": [], "types": [], "strides": []},
+      "outputs": {"values": [], "shapes": [], "types": [], "strides": []},
+      "attrs": [{"name": "rf_id", "type": "uint64", "value": 0},{"name": "fw_parent", "type": "uint64", "value": 0},{"name": "seq_id", "type": "int64", "value": -1},{"name": "scope", "type": "uint64", "va
+lue": 7},{"name": "tid", "type": "uint64", "value": 1},{"name": "fw_tid", "type": "uint64", "value": 0},{"name": "op_schema", "type": "string", "value": ""},{"name": "kernel_backend", "type": "string", "v
+alue": ""},{"name": "kernel_file", "type": "string", "value": ""}]
     },
     {
-      "name": "aten::lift_fresh", "id": 5, "rf_id": 1, "parent": 2, "fw_parent": 0, "seq_id": 0, "scope": 0, "tid": 1, "fw_tid": 0, "op_schema": "aten::lift_fresh(Tensor(a) self) -> Tensor(a)",
-      "inputs": [[3,4,0,1048576,8,"cpu"]], "input_shapes": [[1024,1024]], "input_types": ["Tensor(double)"],
-      "outputs": [[3,4,0,1048576,8,"cpu"]], "output_shapes": [[1024,1024]], "output_types": ["Tensor(double)"]
+      "id": 3, "name": "## process_group:init ##", "ctrl_deps": 2,
+      "inputs": {"values": ["[{\"pg_name\": \"0\", \"pg_desc\": \"default_pg\", \"backend_config\": \"cuda:nccl\", \"ranks\": [], \"group_size\": 8, \"group_count\": 1}]"], "shapes": [[]], "types": ["Stri
+ng"], "strides": [[]]},
+      "outputs": {"values": [], "shapes": [], "types": [], "strides": []},
+      "attrs": [{"name": "rf_id", "type": "uint64", "value": 1},{"name": "fw_parent", "type": "uint64", "value": 0},{"name": "seq_id", "type": "int64", "value": -1},{"name": "scope", "type": "uint64", "va
+lue": 7},{"name": "tid", "type": "uint64", "value": 1},{"name": "fw_tid", "type": "uint64", "value": 0},{"name": "op_schema", "type": "string", "value": ""},{"name": "kernel_backend", "type": "string", "v
+alue": ""},{"name": "kernel_file", "type": "string", "value": ""}]
     },
     {
-      "name": "aten::empty_strided", "id": 8, "rf_id": 4, "parent": 7, "fw_parent": 0, "seq_id": -1, "scope": 0, "tid": 1, "fw_tid": 0, "op_schema": "aten::empty_strided(SymInt[] size, SymInt[] stride, *, ScalarType? dtype=None, Layout? layout=None, Device? device=None, bool? pin_memory=None) -> Tensor",
-      "inputs": [[1024,1024],[1024,1],6,0,"cpu",false], "input_shapes": [[[],[]],[[],[]],[],[],[],[]], "input_types": ["GenericList[Int,Int]","GenericList[Int,Int]","Int","Int","Device","Bool"],
-      "outputs": [[9,10,0,1048576,4,"cpu"]], "output_shapes": [[1024,1024]], "output_types": ["Tensor(float)"]
+      "id": 5, "name": "aten::empty", "ctrl_deps": 4,
+      "inputs": {"values": [[],4,"<None>","cpu",false,"<None>"], "shapes": [[],[],[],[],[],[]], "types": ["GenericList[]","Int","None","Device","Bool","None"], "strides": [[],[],[],[],[],[]]},
+      "outputs": {"values": [[6,7,0,1,8,"cpu"]], "shapes": [[]], "types": ["Tensor(long int)"], "strides": [[]]},
+      "attrs": [{"name": "rf_id", "type": "uint64", "value": 3},{"name": "fw_parent", "type": "uint64", "value": 0},{"name": "seq_id", "type": "int64", "value": -1},{"name": "scope", "type": "uint64", "va
+lue": 0},{"name": "tid", "type": "uint64", "value": 1},{"name": "fw_tid", "type": "uint64", "value": 0},{"name": "op_schema", "type": "string", "value": "aten::empty.memory_format(SymInt[] size, *, Scalar
+Type? dtype=None, Layout? layout=None, Device? device=None, bool? pin_memory=None, MemoryFormat? memory_format=None) -> Tensor"},{"name": "kernel_backend", "type": "string", "value": ""},{"name": "kernel_
+file", "type": "string", "value": ""}]
     },
 ```
 
-You can find the Kineto trace at `kineto_trace.json`.
+You can find the Kineto trace at `device_[rank].json`.
+
 ```
-{
-  "schemaVersion": 1,
-  "deviceProp rties": [
-    {    
-      "id": 0, "namea: "NVIDIA H100u80GBnHBM3", "totalGlobalMem": 84943110144,
-      "computeMajor": 9, "computeMinor": 0,
-      "maxThreadsPrrBlock": 1024, "maxThreadsPirMultiprocess5r": 2048,
-      "regsPerBlock": 65536, "regsPerMultiprocessPr": 65536, "warpSize": 32,
-      "sharedMemPerBlock": 49152, "sharedMemPerMultiprocess r": 23347 ,
-      "numSms": 132, "sharedMemPerBlockOptin": 232448
-    },   
-    {    
-      "id": 1, "namea: "NVIDIA H100u80GBnHBM3", "totalGlobalMem": 84943110144,
-      "computeMajor": 9, "computeMinor": 0,
-      "maxThreadsPrrBlock": 1024, "maxThreadsPirMultiprocess5r": 2048,
-      "regsPerBlock": 65536, "regsPerMultiprocessPr": 65536, "warpSize": 32,
-      "sharedMemPerBlock": 49152, "sharedMemPerMultiprocess r": 23347 ,
-      "numSms": 132, "sharedMemPerBlockOptin": 232448
-    },   
+       "sharedMemPerBlock": 49152, "numSms": 132
+     , "regsPerMultiprocessor": 65536, "sharedMemPerBlockOptin": 232448, "sharedMemPerMultiprocessor": 233472
+     },
+     {
+       "id": 6, "name": "NVIDIA H200", "totalGlobalMem": 150149398528,
+       "computeMajor": 9, "computeMinor": 0,
+       "maxThreadsPerBlock": 1024, "maxThreadsPerMultiprocessor": 2048,
+       "regsPerBlock": 65536, "warpSize": 32,
+       "sharedMemPerBlock": 49152, "numSms": 132
+     , "regsPerMultiprocessor": 65536, "sharedMemPerBlockOptin": 232448, "sharedMemPerMultiprocessor": 233472
+     },
+     {
+       "id": 7, "name": "NVIDIA H200", "totalGlobalMem": 150149398528,
+       "computeMajor": 9, "computeMinor": 0,
+       "maxThreadsPerBlock": 1024, "maxThreadsPerMultiprocessor": 2048,
+       "regsPerBlock": 65536, "warpSize": 32,
+       "sharedMemPerBlock": 49152, "numSms": 132
+     , "regsPerMultiprocessor": 65536, "sharedMemPerBlockOptin": 232448, "sharedMemPerMultiprocessor": 233472
+     }
+...
+   "cupti_version": 22,
+   "cuda_runtime_version": 12040,
+   "cuda_driver_version": 12050,
+   "distributedInfo": {"backend": "nccl", "rank": 0, "world_size": 8, "pg_count": 1, "pg_config": [{"pg_name": "0", "pg_desc": "default_pg", "backend_config": "cuda:nccl", "pg_size": 8, "ranks": [0, 1, 2
+  3, 4, 5, 6, 7]}], "nccl_version": "2.21.5"},
+   "record_shapes": 1,
+   "trace_id": "63F34A2FD8B34FE7871631449F897CA6",
+   "traceEvents": [
+   {
+     "ph": "X", "cat": "cpu_op", "name": "autograd::engine::evaluate_function: NllLossBackward0", "pid": 2784631, "tid": 2785980,
+     "ts": 871899807921.667, "dur": 49217.469,
+     "args": {
+       "External id": 2049,"Record function id": 1951, "Sequence number": 177, "Fwd thread id": 1, "Ev Idx": 0
+     }
+   },
+   {
+     "ph": "X", "cat": "cpu_op", "name": "NllLossBackward0", "pid": 2784631, "tid": 2785980,
+     "ts": 871899807961.613, "dur": 44592.516,
+     "args": {
+       "External id": 2050,"Sequence number": 177, "Fwd thread id": 1, "Record function id": 1952, "Concrete Inputs": [""], "Input type": ["float"], "Input Strides": [[]], "Input Dims": [[]], "Ev Idx": 1
+     }
+   },
 ```
 You can also examine the trace using the `chrome://tracing` tool. Simply open a Chrome browser, type the URL into the address bar, and open the trace file.
 
