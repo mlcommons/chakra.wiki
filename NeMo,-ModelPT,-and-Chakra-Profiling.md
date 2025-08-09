@@ -118,7 +118,7 @@ The Execution Trace observer (self._et) is registered to save host-side trace ou
 
 ## Enabling Chakra Profiling via NeMo Launcher and Hydra Configuration
 
-The [NeMo Launcher](https://github.com/NVIDIA/NeMo-Launcher) is a configuration-driven job orchestration framework for training and fine-tuning NeMo models at scale.
+The [NeMo Launcher](https://github.com/NVIDIA/NeMo-Framework-Launcher) is a configuration-driven job orchestration framework for training and fine-tuning NeMo models at scale.
 It builds on top of Hydra for hierarchical configuration management and supports launching jobs across a variety of platforms, including single-node, multi-GPU, and multi-node HPC clusters.
 
 In the context of Chakra profiling, NeMo Launcher allows you to pass profiling parameters—such as the chakra_profile section—directly in your YAML config or via command-line overrides. This means you can enable and control profiling behavior without modifying code, making it ideal for reproducible experiments and automated benchmarking workflows.
