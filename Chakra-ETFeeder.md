@@ -1,4 +1,4 @@
-**Authors**: Joongun Park (Georgia Tech)
+**Authors**: Taekyung Heo (NVIDIA), Joongun Park (Georgia Tech)
 
 ## Introduction
 
