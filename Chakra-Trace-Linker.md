@@ -1,3 +1,5 @@
+**Authors**: Joongun Park (Georgia Tech)
+
 ## Introduction
 
 This document provides an overview of the **Chakra Trace Linking Tool**, which is responsible for merging Chakra host execution traces with Chakra device traces to produce a unified trace that includes both CPU and GPU operations. This unified trace is essential for analyzing the complete execution flow of PyTorch applications using the Chakra framework, particularly for performance optimization and simulation.
