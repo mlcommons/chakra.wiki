@@ -1,3 +1,5 @@
+**Authors**: Joongun Park (Georgia Tech)
+
 # Chakra Framework Overview
 
 ## Introduction
