@@ -30,7 +30,7 @@
 - **Resources**
   - [Publications](Research-Papers)
   - [Videos](Videos)
-  - [Google Drive](https://drive.google.com/drive/folders/13Ojg7fLGONj5_YpYLXBKPU630PdfeFoo)
+  - [Google Drive](https://drive.google.com/drive/u/2/folders/13Ojg7fLGONj5_YpYLXBKPU630PdfeFoo)
   - [FAQ](FAQ)
   - Design Documents
     - [Chakra Execution Trace Observer Internals](Chakra-Execution-Trace-Observer-Internals)
