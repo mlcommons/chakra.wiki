@@ -23,7 +23,7 @@
   - [[Converter] Converting Chakra Traces to Protobuf Format](Chakra-Converter)
   - [[ETFeeder] Feeding Chakra Traces to Simulators](Chakra-ETFeeder)
 
-- **Tools & Applications**
+- **Downstream Tools & Applications**
   - [Replay Tools](Chakra-Trace-Replay)
   - [Simulation Tools](Running-Simulation-with-Chakra)
 
