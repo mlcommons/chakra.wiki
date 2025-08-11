@@ -1,3 +1,5 @@
+**Authors**: Joongun Park (Georgia Tech)
+
 ## Overview
 This page explains how [NVIDIA NeMo](https://github.com/NVIDIA/NeMo) integrates Chakra profiling into its base model class, `ModelPT`.
 NeMo (NVIDIA's training framework) is a PyTorch-native toolkit for building, training, and deploying state-of-the-art AI models, `ModelPT` serves as the base PyTorch Lightning module for all NeMo models, providing standardized training, checkpointing, and profiling capabilities.
