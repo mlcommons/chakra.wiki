@@ -1,3 +1,5 @@
+**Authors**: Joongun Park (Georgia Tech)
+
 ## Introduction
 
 The `PyTorchConverter` class is responsible for converting Chakra host and device execution traces from JSON format into the Chakra protobuf format. The converted traces are suitable for simulation or further analysis. This class handles parsing the JSON traces, converting nodes, establishing dependencies, and writing the final protobuf trace to an output file.
