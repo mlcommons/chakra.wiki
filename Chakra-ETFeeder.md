@@ -1,3 +1,5 @@
+**Authors**: Joongun Park (Georgia Tech)
+
 ## Introduction
 
 The **ETFeeder** module is designed to read Chakra execution trace files and feed the trace nodes to a simulator in an order that respects their dependencies. It handles the loading of nodes from the trace file, resolves dependencies among nodes, and provides nodes that are ready to be issued to the simulator. This module is crucial for simulating the Chakra trace, as it ensures that operations are executed in the correct order, mimicking real execution.
