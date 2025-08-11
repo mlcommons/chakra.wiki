@@ -1,5 +1,7 @@
 **Authors**: Taekyung Heo (NVIDIA)
 
+## Introduction
+
 The Chakra Execution Trace Observer in PyTorch is designed to capture the execution trace of machine learning model execution. It not only tracks operators but also gathers their metadata, providing a comprehensive view of the execution process. This document delves into the detailed implementation of this tool, explaining its callback mechanism, integration with PyTorch's existing profiling functions, and the overall operational flow. 
 
 ## Callback Mechanism
