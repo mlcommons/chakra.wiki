@@ -12,7 +12,7 @@
 - **Getting Started**
   - [Installation Guide](Installation-Guide)
   - [Chakra Execution Trace Collection (Real System)](Chakra-Execution-Trace-Collection-‐-A-Comprehensive-Guide-on-Merging-PyTorch-and-Kineto-Traces)
-     - [NVIDIA NeMo and Chakra Profiling](https://github.com/mlcommons/chakra/wiki/NeMo,-ModelPT,-and-Chakra-Profiling)
+     - [NVIDIA NeMo and Chakra Profiling](NeMo,-ModelPT,-and-Chakra-Profiling)
   - [Chakra Execution Trace Generation (Synthetic)](TODO)
   - [Download Example Traces](TODO)
 
