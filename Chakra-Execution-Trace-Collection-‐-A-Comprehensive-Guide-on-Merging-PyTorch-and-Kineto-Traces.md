@@ -1,4 +1,4 @@
-**Authors**: Saeed Rashidi, Joongun Park, Abhilash Kolluri, and Taekyung Heo
+**Authors**: Saeed Rashidi (HPE), Joongun Park (Georgia Tech), Abhilash Kolluri (NVIDIA), Taekyung Heo (NVIDIA)
 
 ## 1. Introduction
 This document outlines the process of collecting and simulating Chakra execution traces for performance projection and design space exploration using a simulator. This document covers the collection of PyTorch execution traces (ET) and Kineto traces, their linker, and the subsequent conversion into Chakra execution traces, a standardized format that encapsulates both CPU and GPU operation information.
