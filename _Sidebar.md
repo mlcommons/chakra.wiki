@@ -33,7 +33,7 @@
   - [Google Drive](https://drive.google.com/drive/u/2/folders/13Ojg7fLGONj5_YpYLXBKPU630PdfeFoo)
   - [FAQ](FAQ)
   - Design Documents
-    - [Chakra Execution Trace Observer Internals](Chakra-Execution-Trace-Observer-Internals)
+    - [PyTorch Execution Trace Observer Internals](PyTorch-Execution-Trace-Observer-Internals)
 
 - **Contributing**
   - [Code of Conduct](Code-of-Conduct)
