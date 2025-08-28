@@ -24,6 +24,7 @@
   - [[ETFeeder] Feeding Chakra Traces to Simulators](Chakra-ETFeeder)
 
 - **Downstream Tools & Applications**
+  - [Visualizers](Chakra-Visualizers)
   - [Replay Tools](Chakra-Trace-Replay)
   - [Simulation Tools](Running-Simulation-with-Chakra)
 
