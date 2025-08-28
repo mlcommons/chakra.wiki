@@ -2,7 +2,7 @@
 
 ## Introduction
 
-The Chakra Execution Trace Observer in PyTorch is designed to capture the execution trace of machine learning model execution. It not only tracks operators but also gathers their metadata, providing a comprehensive view of the execution process. This document delves into the detailed implementation of this tool, explaining its callback mechanism, integration with PyTorch's existing profiling functions, and the overall operational flow. 
+The PyTorch Execution Trace Observer in PyTorch is designed to capture the execution trace of machine learning model execution. It not only tracks operators but also gathers their metadata, providing a comprehensive view of the execution process. This document delves into the detailed implementation of this tool, explaining its callback mechanism, integration with PyTorch's existing profiling functions, and the overall operational flow. 
 
 ## Callback Mechanism
 The ET Observer operates using two primary callbacks: [onFunctionEnter](https://github.com/pytorch/pytorch/blob/8257b867d890afd69060408cc145df6bef7da906/torch/csrc/profiler/standalone/execution_trace_observer.cpp#L511) and [onFunctionExit](https://github.com/pytorch/pytorch/blob/8257b867d890afd69060408cc145df6bef7da906/torch/csrc/profiler/standalone/execution_trace_observer.cpp#L551). These are pivotal in monitoring the execution of operations within PyTorch. 
