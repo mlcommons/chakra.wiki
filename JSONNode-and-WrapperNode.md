@@ -5,7 +5,7 @@
 This document details two classes that complement the ETFeeder module:
 
 - **JSONNode**: A lightweight representation of a trace node parsed directly from a JSON-formatted Chakra trace.
-- **WrapperNode**: A format-agnostic wrapper that abstracts over both protobuf-based ETFeederNode/ETFeeder and JSONNode-based feeding, providing a unified API to issue nodes, resolve dependencies, and manage queues.
+- **WrapperNode**: A format-agnostic wrapper that abstracts over both protobuf-based [ETFeederNode/ETFeeder](Chakra-ETFeeder) and JSONNode-based feeding, providing a unified API to issue nodes, resolve dependencies, and manage queues.
 
 ---
 
