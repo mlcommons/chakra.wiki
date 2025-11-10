@@ -22,6 +22,7 @@
   - [[Converter] Representing Nodes in Chakra Execution Traces](Chakra-Trace-Node-Explanation)
   - [[Converter] Converting Chakra Traces to Protobuf Format](Chakra-Converter)
   - [[ETFeeder] Feeding Chakra Traces to Simulators](Chakra-ETFeeder)
+  - [[JSONNode] Representing Chakra Traces in JSON](JSONNode-and-WrapperNode)
 
 - **Downstream Tools & Applications**
   - [Visualizers](Chakra-Visualizers)
