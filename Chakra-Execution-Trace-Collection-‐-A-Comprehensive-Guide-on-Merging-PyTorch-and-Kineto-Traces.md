@@ -1,10 +1,10 @@
-**Authors**: Saeed Rashidi (HPE), Joongun Park (Georgia Tech), Abhilash Kolluri (NVIDIA), Taekyung Heo (NVIDIA)
+**Authors**: Jinsun Yoo (Georgia Tech), Saeed Rashidi (HPE), Joongun Park (Georgia Tech), Abhilash Kolluri (NVIDIA), Taekyung Heo (NVIDIA)
 
 ## 1. Introduction
-This document outlines the process of collecting and simulating Chakra execution traces for performance projection and design space exploration using a simulator. This document covers the collection of PyTorch execution traces (ET) and Kineto traces, their linker, and the subsequent conversion into Chakra execution traces, a standardized format that encapsulates both CPU and GPU operation information.
+This document outlines how to collect a Chakra Trace from real system execution. We provide the high level concepts and walk through a simple vanilla script. Framework specific steps and modifications (NeMo Megatron, etc.) can be found in their respective pages. 
 
 ## 2. Overview of Trace Collection and Simulation Methodology
-Chakra execution traces and the related toolchains enable the simulation of execution traces on a simulator. The figure below illustrates how the end-to-end flow works. The process begins by collecting traces from a PyTorch model. There are two types of traces collected from PyTorch: PyTorch ET and Kineto trace. We need to collect two different types of traces because each trace type covers aspects that the other cannot. While PyTorch ETs focus on CPU operators with explicit dependencies between them, Kineto traces encode GPU operators with their start and end times. To understand the differences between further, please refer to the table below, which highlights their differences and roles. After collecting these traces, we use a merger tool (`chakra_trace_link`) to merge them into a single execution trace, known as PyTorch ET+. This format essentially follows the PyTorch ET schema but also encodes GPU operators and their dependencies. Subsequently, these traces are converted into the Chakra schema using the converter (`chakra_converter`). Finally, you can use any Chakra-compatible simulator, with ASTRA-sim currently serving as a reference implementation.
+The figure below illustrates the overall process. PyTorch profiling infrastructure natively provides two types of traces: PyTorch ET, Knieto Trace. PyTorch ET holds the operations and their dependencies, but not event timestamp and GPU events (and vice versa). The Chakra toolchain combines these traces to create a single grapht that holds all of 1) operator dependency, 2) CPU/GPU level operations, and 3) timing information. 
 
 <p align="center">
   <img width="505" a lt="Screenshot 2024-01-03 at 4 10 32 PM" src="https://github.com/mlcommons/chakra/assets/7621438/67228699-cec5-4a4d-b03e-e76647a80ce8">
@@ -23,83 +23,7 @@ Chakra execution traces and the related toolchains enable the simulation of exec
 | **Comms Data** | Yes | No |
 
 ## 3. From Raw Traces to Chakra: A Step-by-Step Conversion Guide
-This section offers a comprehensive guide on collecting traces and converting them into Chakra traces, with a specific focus on simultaneous collection methods for PyTorch execution traces and Kineto traces. For clarity, the collection process for each trace type will be explained individually before detailing the simultaneous collection method. Please note, the procedures described here have been tested and are confirmed to work with PyTorch version 2.1.2. 
-
-### Collecting PyTorch Execution Traces
-You can collect PyTorch execution traces from a PyTorch model's execution. This is achieved by using the [ExecutionTraceObserver](https://github.com/pytorch/pytorch/blob/main/torch/csrc/profiler/standalone/execution_trace_observer.cpp) implemented in PyTorch. The process involves instantiating the observer, registering a callback, and initiating profiling. Although you have the flexibility to collect as many execution traces as desired, for training jobs, profiling a single iteration is advisable for optimal results. To gather these traces, set up the observer and control the start and stop of the profiling. Below is a scripting example for profiling execution traces:
-```
-from torch.profiler import _ExperimentalConfig, ExecutionTraceObserver
-
-et = ExecutionTraceObserver()
-et.register_callback("pytorch_et.json")
-et.start()
-...
-et.stop()
-et.unregister_callback()
-```
-An implementation example of the ExecutionTraceObserver can be found in [the param benchmark code](https://github.com/facebookresearch/param/blob/main/train/compute/python/pytorch/run_benchmark.py), which illustrates how to collect execution traces from PyTorch.
-
-### Collecting Kineto Traces
-Next, it's essential to collect Kineto traces, which shed light on the GPU operators within the model. You can collect Kineto traces with `torch.profiler.profile`. When using `torch.profiler.profile`, it's important to supply the correct arguments to ensure accurate collection of Kineto traces. Additionally, ensure that prof.step() is called at the end of each iteration. The process includes a warm-up phase, during which the profiler begins tracing but discards the results, followed by an active tracing phase where the profiler traces and records data. Further details can be found in [the PyTorch manual](https://pytorch.org/tutorials/recipes/recipes/profiler_recipe.html#using-profiler-to-analyze-long-running-jobs).
-```
-import torch
-
-def trace_handler(prof):
-    prof.export_chrome_trace("./kineto_trace.json")
-
-def main():
-    with torch.profiler.profile(
-        activities=[
-            torch.profiler.ProfilerActivity.CPU,
-            torch.profiler.ProfilerActivity.CUDA,
-        ],
-        schedule=torch.profiler.schedule(
-            wait=0,
-            warmup=0,
-            active=1),
-        record_shapes=True,
-        on_trace_ready=trace_handler,
-    ) as prof:
-        ...
-        prof.step()
-```
-
-### Simultaneous Collection of PyTorch Execution and Kineto Traces
-To ensure that traces are linked in the following steps, it's essential to collect PyTorch execution traces and Kineto traces simultaneously during model execution. This approach ensures that the traces align perfectly in terms of timing and events. To achieve this, integrate both the ExecutionTraceObserver and Kineto profiling within the same epoch. Here's an adapted example demonstrating this method:
-```
-import torch
-from torch.profiler import ExecutionTraceObserver, profile
-
-def trace_handler(prof):
-    prof.export_chrome_trace("kineto_trace.json")
-
-def main():
-    et = ExecutionTraceObserver()
-    et.register_callback("pytorch_et.json")
-    et.start()
-
-    with profile(
-        activities=[
-            torch.profiler.ProfilerActivity.CPU,
-            torch.profiler.ProfilerActivity.CUDA,
-        ],
-        schedule=torch.profiler.schedule(wait=0, warmup=0, active=1),
-        on_trace_ready=trace_handler
-    ) as prof:
-        for epoch in ...:
-            ...
-            if epoch == 5:
-                et.stop()
-            if epoch == 4:
-                et.start()
-            ...
-            prof.step()
-
-    et.stop()
-    et.unregister_callback()
-```
-
-### Installing Chakra and Param
+### Prerequisites
 Next, we need to install the Chakra and Param.
 ```
 $ git clone --recurse-submodules git@github.com:mlcommons/chakra.git
@@ -107,12 +31,119 @@ $ cd chakra
 $ pip3 install .
 ```
 
+We also need to install Param ET replay for some tools
 ```
 $ git clone git@github.com:facebookresearch/param.git
 $ cd param/et_replay
 $ git checkout 7b19f586dd8b267333114992833a0d7e0d601630
 $ pip install .
 ```
+
+### Collecting the raw traces
+The sample code can be found in trace_collection/post_execution/simple_onerank.py . This collects post-execution trace for a single GPU workload. The PyTorch ET and Kineto Trace is collected using the following PyTorch tools: 
+
+- PyTorch ET: PyTorch [ExecutionTraceObserver](https://github.com/pytorch/pytorch/blob/main/torch/csrc/profiler/standalone/execution_trace_observer.cpp)
+- Kineto Trace: `torch.profiler.profile`
+
+One can simply run this trace with `python simple_onerank.py`
+
+
+```python
+    # Initialize the ExecutionTraceObserver, and Kineto profiler
+    et = ExecutionTraceObserver()
+    et.register_callback(f"{output_path}/host.{rank}.json")
+
+    def device_trace_handler(prof):
+        prof.export_chrome_trace(f"{output_path}/device.{rank}.json")
+
+    activities = [
+        torch.profiler.ProfilerActivity.CPU, 
+        torch.profiler.ProfilerActivity.CUDA
+    ]
+
+    with profile(
+        activities=activities,
+        schedule=torch.profiler.schedule(wait=wait_iters, warmup=warmup_iters, active=active_iters),
+        on_trace_ready=device_trace_handler,
+        record_shapes=True,
+        execution_trace_observer=et,
+    ) as prof:
+        print("Starting training loop...")
+        for step_id in range(total_steps):
+            # Generate random input data
+            x = torch.randn(batch_size, input_size, device=device)
+            target = torch.randn(batch_size, output_size, device=device)
+
+            # Forward pass
+            output = model(x)
+
+            # Compute loss
+            loss = criterion(output, target)
+
+            # Backward pass
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()
+            
+            # Mark the end of a step
+            torch.cuda.synchronize()
+            prof.step()
+
+    et.stop()
+```
+
+We bound both the ETObserver and Kineto profiler under the same profiler with the `with profile (,,,) as prof` command. Within the context, `profile.step()` tells the profiler that a step has ended. The profiler will use this, and the `schedule` directive, to decide which specific iteration to profile. 
+
+This will generate two files: `host.0.json` and `device.0.json`. The Kineto trace (`device.0.json`) can be visualized using the [Perfetto UI](https://ui.perfetto.dev/).
+
+### Combining the raw traces into Chakra trace
+Execute the following script
+```
+trace_collection/post_execution/combine_trace.sh
+```
+
+This resolves into the following commands. 
+```bash
+chakra_trace_link \
+    --chakra-host-trace host.0.json" \
+    --chakra-device-trace device.0.json \
+    --rank 0 \
+    --output-file linked.0.json
+
+chakra_converter --log-filename /dev/null \
+    PyTorch \
+    --input linked.0.json \
+    --output chakra_trace.0.et
+```
+
+The chakra_trace_link links the PyTorch ET and Kineto traces, i.e. identifying which operation in the PyTorch ET correspond to which operation in the Kineto trace. Finally, chakra_converter converts the linked graph into a Chakra ET graph.
+
+Note how there is one host, device, linked, and final ET file *each* for each rank. That is, you will need to run the `chakra_trace_link` and `chakra_converter` command per each rank. The `combine_trace.sh` script simplifies this process.
+
+### Multiple Ranks
+`simple_onerank.py` is a simple script that involves no communication/distributedness. `simple_multirank.py` provides the scaffolding needed to collect the traces across multiple GPUs. Executing the scripts across multiple ranks is achieved through a combination of `torchrun` and `mpirun` (or `srun`, if applicable). Similar to above, each rank generates a single host/device trace file on its own. The `combine_trace.sh` script can iterate through these files without any modification.
+
+```bash
+# When running across multiple nodes
+mpirun -np 4 -N 2 \
+torchrun \
+    --nnodes=2 \
+    --nproc_per_node=2 \
+    --rdzv_backend=c10d \
+    rdzv_endpoint=<node0-ip>:29501 \
+    --simple_multirank.py
+
+# When running on one node
+torchrun \
+    --nproc_per_node=2 \
+    --simple_multirank.py
+```
+## 5. Closing Remarks
+ASTRA-sim and PARAM provide example commands and traces for simulating pre-collected PyTorch execution traces on ASTRA-sim. For more information, refer to this page: [Running Simulation with Chakra](https://github.com/mlcommons/chakra/wiki/Running-Simulation-with-Chakra). Additionally, check out the code example at [here](https://github.com/mlcommons/chakra-old/files/13070754/examples.tgz) for a practical demonstration of collecting PyTorch execution traces and Kineto traces, as illustrated by comparing two files (`vimdiff dlrm_main_vanilla.py dlrm_main_saeed.py`).
+
+
+## Other Details
+For more details, please refer to an older version of this document that had more details. Do note. that ssome commands (but not the idea itself) may be outdated.
 
 ### Merging Traces with `chakra_trace_link`
 Next, you will need to merge the PyTorch execution trace with the Kineto trace. To accomplish this, utilize `chakra_trace_link`. This tool facilitates the merging of a PyTorch ET and a Kineto trace into a single, unified PyTorch ET+. It is important to note that this merging process must be performed for each pair of PyTorch execution trace and Kineto trace. The commands below guide you through this process:
@@ -391,6 +422,3 @@ You can also examine the trace using the `chrome://tracing` tool. Simply open a 
 
 
 Once you have the PyTorch execution trace and the Kineto trace, the remaining steps to obtain a Chakra execution trace are the same as previously described. Simply follow the steps outlined in the sections for "Merging Traces with trace_link.py" and "Converting to Chakra Execution Trace." By completing these steps, you will successfully convert your collected PyTorch execution traces into the standardized Chakra execution trace format, ready for further analysis or simulation.
-
-## 5. Closing Remarks
-ASTRA-sim and PARAM provide example commands and traces for simulating pre-collected PyTorch execution traces on ASTRA-sim. For more information, refer to this page: [Running Simulation with Chakra](https://github.com/mlcommons/chakra/wiki/Running-Simulation-with-Chakra). Additionally, check out the code example at [here](https://github.com/mlcommons/chakra-old/files/13070754/examples.tgz) for a practical demonstration of collecting PyTorch execution traces and Kineto traces, as illustrated by comparing two files (`vimdiff dlrm_main_vanilla.py dlrm_main_saeed.py`).
