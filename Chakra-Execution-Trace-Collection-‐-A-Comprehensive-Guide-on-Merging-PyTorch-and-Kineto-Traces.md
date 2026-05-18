@@ -105,7 +105,7 @@ trace_collection/post_execution/combine_trace.sh
 This resolves into the following commands. 
 ```bash
 chakra_trace_link \
-    --chakra-host-trace host.0.json" \
+    --chakra-host-trace host.0.json \
     --chakra-device-trace device.0.json \
     --rank 0 \
     --output-file linked.0.json
