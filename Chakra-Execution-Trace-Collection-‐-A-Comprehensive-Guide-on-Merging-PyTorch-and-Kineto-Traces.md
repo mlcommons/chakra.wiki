@@ -25,7 +25,7 @@ The figure below illustrates the overall process. PyTorch profiling infrastructu
 ## 3. From Raw Traces to Chakra: A Step-by-Step Conversion Guide
 ### Prerequisites
 
-1. **Install Chakra.** Follow [Installation in the User Guide](https://github.com/mlcommons/chakra/blob/main/USER_GUIDE.md#installation) (`pip install mlc-chakra`). If you work on Chakra itself and ran `just setup`, you already have it: activate it with `source .venv/bin/activate` and continue.
+1. **Install Chakra.** Follow [Installation in the User Guide](https://github.com/mlcommons/chakra/blob/main/USER_GUIDE.md#installation). If you set up a development environment with the [Development Guide](https://github.com/mlcommons/chakra/blob/main/doc/DEVELOPMENT.md), Chakra is already installed in it.
 2. **Install PyTorch.** Chakra does not install it, and the sample scripts import it. For GPU traces you need a CUDA build, from [pytorch.org](https://pytorch.org).
 3. **Get the sample scripts.** They are in `trace_collection/post_execution/` of the repository: `git clone https://github.com/mlcommons/chakra.git`.
 
