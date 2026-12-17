@@ -24,20 +24,10 @@ The figure below illustrates the overall process. PyTorch profiling infrastructu
 
 ## 3. From Raw Traces to Chakra: A Step-by-Step Conversion Guide
 ### Prerequisites
-Next, we need to install the Chakra and Param.
-```
-$ git clone --recurse-submodules git@github.com:mlcommons/chakra.git
-$ cd chakra
-$ pip3 install .
-```
 
-We also need to install Param ET replay for some tools
-```
-$ git clone git@github.com:facebookresearch/param.git
-$ cd param/et_replay
-$ git checkout 7b19f586dd8b267333114992833a0d7e0d601630
-$ pip install .
-```
+1. **Install Chakra.** Follow [Installation in the User Guide](https://github.com/mlcommons/chakra/blob/main/USER_GUIDE.md#installation) (`pip install mlc-chakra`). If you work on Chakra itself and ran `just setup`, you already have it: activate it with `source .venv/bin/activate` and continue.
+2. **Install PyTorch.** Chakra does not install it, and the sample scripts import it. For GPU traces you need a CUDA build, from [pytorch.org](https://pytorch.org).
+3. **Get the sample scripts.** They are in `trace_collection/post_execution/` of the repository: `git clone https://github.com/mlcommons/chakra.git`.
 
 ### Collecting the raw traces
 The sample code can be found in trace_collection/post_execution/simple_onerank.py . This collects post-execution trace for a single GPU workload. The PyTorch ET and Kineto Trace is collected using the following PyTorch tools: 
@@ -148,7 +138,7 @@ For more details, please refer to an older version of this document that had mor
 ### Merging Traces with `chakra_trace_link`
 Next, you will need to merge the PyTorch execution trace with the Kineto trace. To accomplish this, utilize `chakra_trace_link`. This tool facilitates the merging of a PyTorch ET and a Kineto trace into a single, unified PyTorch ET+. It is important to note that this merging process must be performed for each pair of PyTorch execution trace and Kineto trace. The commands below guide you through this process:
 ```
-$ chakra_trace_link --chakra-host-trace /path/to/chakra_host_trace --chakra-device-trace /path/to/chakra_device_trace --output-file /path/to/chakra_host_device_trace.json
+$ chakra_trace_link --rank 0 --chakra-host-trace /path/to/chakra_host_trace --chakra-device-trace /path/to/chakra_device_trace --output-file /path/to/chakra_host_device_trace.json
 ```
 
 ### Converting to Chakra Execution Trace with `chakra_converter`
